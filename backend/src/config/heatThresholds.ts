@@ -8,11 +8,14 @@ export interface HeatThresholds {
 	dangerMax: number;
 }
 
+// Mirrors the official PAGASA Heat Index table: Caution 27-32, Extreme Caution
+// 33-41, Danger 42-51, Extreme Danger 52+. dangerMax was previously 54, two
+// degrees above PAGASA's 52 cutoff.
 export const DEFAULT_HEAT_THRESHOLDS: HeatThresholds = {
 	safeMax: 27,
 	cautionMax: 32,
 	extremeCautionMax: 41,
-	dangerMax: 54,
+	dangerMax: 52,
 };
 
 const STORE_PATH = path.resolve(process.cwd(), 'logs', 'heat-thresholds.json');

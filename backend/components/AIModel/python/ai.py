@@ -884,8 +884,16 @@ def build_advisory(
 	)
 
 
-def run_training(db_url: str, output_dir: Path, min_class_count: int, best_params: Dict[str, object] | None = None) -> None:
+def run_training(
+	db_url: str,
+	output_dir: Path,
+	min_class_count: int,
+	best_params: Dict[str, object] | None = None,
+	extra_csv: Path | None = None,
+) -> None:
 	rows = fetch_training_rows(db_url)
+	if extra_csv is not None:
+		rows = list(rows) + load_rows_from_csv(extra_csv)
 	features, labels, _timestamps = build_dataset(rows)
 	cutoff = int(len(features) * 0.8)
 	class_counts = summarize_class_counts(labels)
@@ -951,6 +959,7 @@ def main() -> None:
 	train_parser = subparsers.add_parser("train", help="Train and save a model")
 	train_parser.add_argument("--db-url", default=None, help="Postgres connection string")
 	train_parser.add_argument("--train-csv", default=None, help="Path to CSV file exported from audit logs to use as training data")
+	train_parser.add_argument("--extra-csv", default=None, help="Additional CSV file (same schema as --train-csv) to merge with the primary training rows, e.g. converted NASA POWER climate data")
 	train_parser.add_argument("--output-dir", default="model", help="Model output directory")
 	train_parser.add_argument(
 		"--min-class-count",
@@ -974,6 +983,8 @@ def main() -> None:
 		if getattr(args, 'train_csv', None):
 			csv_path = Path(args.train_csv)
 			rows = load_rows_from_csv(csv_path)
+			if getattr(args, 'extra_csv', None):
+				rows = rows + load_rows_from_csv(Path(args.extra_csv))
 			features, labels, _timestamps = build_dataset(rows)
 			cutoff = int(len(features) * 0.8)
 			class_counts = summarize_class_counts(labels)
@@ -1013,8 +1024,11 @@ def main() -> None:
 			print(f"Saved model artifacts to: {args.output_dir}")
 		else:
 			db_url = get_database_url(args.db_url)
+			extra_csv_path = Path(args.extra_csv) if getattr(args, 'extra_csv', None) else None
 			if args.tune:
 				rows = fetch_training_rows(db_url)
+				if extra_csv_path is not None:
+					rows = list(rows) + load_rows_from_csv(extra_csv_path)
 				features, labels, _ = build_dataset(rows)
 				best = tune_model(features, labels, Path(args.output_dir))
 				print("Tuning complete. Best params:", best)
@@ -1029,7 +1043,7 @@ def main() -> None:
 							print("Loaded best params from:", report_path)
 						except Exception:
 							best = None
-				run_training(db_url, Path(args.output_dir), args.min_class_count, best_params=best)
+				run_training(db_url, Path(args.output_dir), args.min_class_count, best_params=best, extra_csv=extra_csv_path)
 	elif args.command == "predict":
 		run_prediction(Path(args.model_dir), Path(args.input_json), args.language)
 

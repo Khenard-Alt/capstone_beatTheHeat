@@ -279,8 +279,8 @@ To develop and deploy an intelligent web-based system that monitors real-time he
   - **Normal**: < 27°C (< 80°F)
   - **Caution**: 27-32°C (80-90°F)
   - **Extreme Caution**: 32-41°C (90-105°F)
-  - **Danger**: 41-54°C (105-130°F)
-  - **Extreme Danger**: > 54°C (> 130°F)
+  - **Danger**: 41-52°C (105-125°F)
+  - **Extreme Danger**: > 52°C (> 125°F)
 - System must update heat index display in real-time
 
 ### FR-04: Health Advisory Generation

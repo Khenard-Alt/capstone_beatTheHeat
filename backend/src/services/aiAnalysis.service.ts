@@ -5,6 +5,7 @@ import os from 'os';
 import path from 'path';
 import { promisify } from 'util';
 import { env, hasGeminiApiKey } from '../config/environment';
+import { getHeatThresholds } from '../config/heatThresholds';
 import { AdvisoryInput, AdvisoryResult, WeatherForecastDay } from '../types';
 import { auditLogService } from './auditLog.service';
 import { projectPolicyFAQ } from '../knowledge/projectPolicyFAQ';
@@ -877,18 +878,19 @@ class AIAnalysisService {
 		languageStyle: LanguageStyle = 'english'
 	): AdvisoryResult {
 		const hi = Number(weather?.heatIndexC ?? 0);
-		// Must mirror weatherService.getHeatLevel() exactly (27/32/41/54 °C
-		// bands) — this used to use a different set of cutoffs (31/37/40/50),
-		// so the AI advisory could disagree with the Heat Index card shown
-		// right next to it on the same dashboard for the same reading.
+		// Reads the same configurable thresholds weatherService.getHeatLevel()
+		// uses (PAGASA Heat Index bands) — this used to hardcode its own copy
+		// of the cutoffs, so the AI advisory could silently drift out of sync
+		// with the Heat Index card shown right next to it on the same dashboard.
+		const thresholds = getHeatThresholds();
 		let threshold: AdvisoryResult['riskLevel'] = 'safe';
-		if (hi >= 54) {
+		if (hi >= thresholds.dangerMax) {
 			threshold = 'extreme-danger';
-		} else if (hi >= 41) {
+		} else if (hi >= thresholds.extremeCautionMax) {
 			threshold = 'danger';
-		} else if (hi >= 32) {
+		} else if (hi >= thresholds.cautionMax) {
 			threshold = 'extreme-caution';
-		} else if (hi >= 27) {
+		} else if (hi >= thresholds.safeMax) {
 			threshold = 'caution';
 		}
 

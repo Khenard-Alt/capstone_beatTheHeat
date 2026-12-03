@@ -27,7 +27,7 @@ export const HEAT_THRESHOLDS = {
   NORMAL: 27,
   CAUTION: 32,
   EXTREME_CAUTION: 41,
-  DANGER: 54,
+  DANGER: 52,
 };
 
 export const applyHeatThresholds = (thresholds: {
