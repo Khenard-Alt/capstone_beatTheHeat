@@ -9,8 +9,8 @@ export declare const projectPolicyFAQ: {
             readonly safe: "< 27";
             readonly caution: "27-32";
             readonly extremeCaution: "32-41";
-            readonly danger: "41-54";
-            readonly extremeDanger: "> 54";
+            readonly danger: "41-52";
+            readonly extremeDanger: "> 52";
         };
         readonly operationalGuidance: readonly ["Safe/Caution: continue classes with hydration and reduced peak-heat exposure.", "Extreme Caution: restrict strenuous outdoor activity and monitor students closely.", "Danger/Extreme Danger: suspend strenuous outdoor activity and prepare escalation to school leadership for class schedule actions."];
     };

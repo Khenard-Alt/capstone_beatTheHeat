@@ -78,6 +78,7 @@ export const PredictiveHeatReport: React.FC<PredictiveHeatReportProps> = ({ role
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [current, setCurrent] = useState<CurrentSnapshot | null>(null);
   const [forecast, setForecast] = useState<ForecastDay[]>([]);
+  const [forecastMode, setForecastMode] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const { unit, convert, format } = useTemperatureUnit();
   const unitSuffix = unit === 'fahrenheit' ? '°F' : '°C';
@@ -117,6 +118,7 @@ export const PredictiveHeatReport: React.FC<PredictiveHeatReportProps> = ({ role
         }
 
         setForecast(Array.isArray(forecastRes.data?.data?.days) ? forecastRes.data.data.days : []);
+        setForecastMode(forecastRes.data?.data?.mode ?? null);
       } catch (error) {
         console.error('Failed to load predictive heat report:', error);
       } finally {
@@ -281,6 +283,11 @@ export const PredictiveHeatReport: React.FC<PredictiveHeatReportProps> = ({ role
             <div className="predictive-empty-state">Forecast data is unavailable right now.</div>
           ) : (
             <>
+              {forecastMode === 'local-climate-estimate' && (
+                <div className="predictive-estimate-note">
+                  Live forecast is currently unavailable — showing a historical seasonal estimate for this location, not a live forecast.
+                </div>
+              )}
               <Chart
                 data={displayForecast}
                 type="bar"

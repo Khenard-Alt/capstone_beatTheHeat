@@ -18,8 +18,8 @@ exports.projectPolicyFAQ = {
             safe: '< 27',
             caution: '27-32',
             extremeCaution: '32-41',
-            danger: '41-54',
-            extremeDanger: '> 54',
+            danger: '41-52',
+            extremeDanger: '> 52',
         },
         operationalGuidance: [
             'Safe/Caution: continue classes with hydration and reduced peak-heat exposure.',

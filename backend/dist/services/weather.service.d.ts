@@ -13,7 +13,7 @@ export interface WeatherBackfillResult {
 }
 export interface WeatherForecastResult {
     requestedDays: number;
-    mode: 'onecall-daily' | 'five-day-forecast' | 'current-api-no-key';
+    mode: 'onecall-daily' | 'five-day-forecast' | 'local-climate-estimate';
     location: string;
     days: WeatherForecastDay[];
     notes: string[];
@@ -26,6 +26,14 @@ declare class WeatherService {
     backfillRecentDays(days: number, lat?: number, lon?: number, intervalHours?: number): Promise<WeatherBackfillResult>;
     getCurrentWeather(lat?: number, lon?: number): Promise<WeatherSnapshot>;
     getForecastOutlook(days?: number, lat?: number, lon?: number): Promise<WeatherForecastResult>;
+    /**
+     * Builds a forecast purely from the precomputed NASA POWER climatology
+     * table (no network call) - a historical "what this day usually looks
+     * like" estimate, not a real forecast. Used when OpenWeatherMap is
+     * unavailable, so the feature degrades to a labeled estimate instead of
+     * failing outright.
+     */
+    private buildLocalClimateForecast;
     private fetchHistoricalSnapshots;
     private tryFetchOneCallForecast;
     private fetchFiveDayForecast;

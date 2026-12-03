@@ -11,6 +11,7 @@ const os_1 = __importDefault(require("os"));
 const path_1 = __importDefault(require("path"));
 const util_1 = require("util");
 const environment_1 = require("../config/environment");
+const heatThresholds_1 = require("../config/heatThresholds");
 const auditLog_service_1 = require("./auditLog.service");
 const projectPolicyFAQ_1 = require("../knowledge/projectPolicyFAQ");
 const weather_service_1 = require("./weather.service");
@@ -690,21 +691,22 @@ class AIAnalysisService {
     }
     applySafetyRules(result, weather, languageStyle = 'english') {
         const hi = Number(weather?.heatIndexC ?? 0);
-        // Must mirror weatherService.getHeatLevel() exactly (27/32/41/54 °C
-        // bands) — this used to use a different set of cutoffs (31/37/40/50),
-        // so the AI advisory could disagree with the Heat Index card shown
-        // right next to it on the same dashboard for the same reading.
+        // Reads the same configurable thresholds weatherService.getHeatLevel()
+        // uses (PAGASA Heat Index bands) — this used to hardcode its own copy
+        // of the cutoffs, so the AI advisory could silently drift out of sync
+        // with the Heat Index card shown right next to it on the same dashboard.
+        const thresholds = (0, heatThresholds_1.getHeatThresholds)();
         let threshold = 'safe';
-        if (hi >= 54) {
+        if (hi >= thresholds.dangerMax) {
             threshold = 'extreme-danger';
         }
-        else if (hi >= 41) {
+        else if (hi >= thresholds.extremeCautionMax) {
             threshold = 'danger';
         }
-        else if (hi >= 32) {
+        else if (hi >= thresholds.cautionMax) {
             threshold = 'extreme-caution';
         }
-        else if (hi >= 27) {
+        else if (hi >= thresholds.safeMax) {
             threshold = 'caution';
         }
         const order = ['safe', 'caution', 'extreme-caution', 'danger', 'extreme-danger'];

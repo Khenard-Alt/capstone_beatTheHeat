@@ -8,6 +8,7 @@ const axios_1 = __importDefault(require("axios"));
 const environment_1 = require("../config/environment");
 const auditLog_service_1 = require("./auditLog.service");
 const heatThresholds_1 = require("../config/heatThresholds");
+const climateClimatology_1 = require("../knowledge/climateClimatology");
 // OpenWeather's free tier caps out at 60 calls/minute and 1,000,000/month.
 // Every dashboard tab, the Front Screen kiosk, and the schedulers all read
 // current-weather/forecast independently with no shared store, so without a
@@ -112,37 +113,74 @@ class WeatherService {
         if (this.forecastCache && this.forecastCache.key === cacheKey && this.forecastCache.expiresAt > Date.now()) {
             return this.forecastCache.result;
         }
+        // The local climate-history estimate never depends on OpenWeatherMap, so
+        // the forecast feature always has something to answer with even if the
+        // API key is missing or the API itself is unreachable — see Phase 2a in
+        // backend/docs/dataset/PLAN_climate_data_integration.md. Live data is
+        // still preferred when it's reachable, since a real forecast beats a
+        // historical average, but it's no longer required for this feature to
+        // work at all.
         if (!(0, environment_1.hasWeatherApiKey)()) {
-            const fallback = this.getFallbackWeather();
-            return {
-                requestedDays,
-                mode: 'current-api-no-key',
-                location: fallback.location,
-                days: [
-                    {
-                        source: fallback.source,
-                        location: fallback.location,
-                        date: fallback.timestamp.slice(0, 10),
-                        temperatureC: fallback.temperatureC,
-                        humidityPercent: fallback.humidityPercent,
-                        condition: fallback.condition,
-                        windSpeedMps: fallback.windSpeedMps,
-                        pressureHpa: fallback.pressureHpa,
-                        heatIndexC: fallback.heatIndexC,
-                        heatLevel: fallback.heatLevel,
-                    },
-                ],
-                notes: ['OPENWEATHER_API_KEY is missing. Returning fallback-based outlook.'],
-            };
+            const localResult = this.buildLocalClimateForecast(requestedDays);
+            this.forecastCache = { key: cacheKey, expiresAt: Date.now() + FORECAST_CACHE_MS, result: localResult };
+            return localResult;
         }
         const oneCallResult = await this.tryFetchOneCallForecast(requestedDays, lat, lon);
         if (oneCallResult) {
             this.forecastCache = { key: cacheKey, expiresAt: Date.now() + FORECAST_CACHE_MS, result: oneCallResult };
             return oneCallResult;
         }
-        const fiveDayResult = await this.fetchFiveDayForecast(requestedDays, lat, lon);
-        this.forecastCache = { key: cacheKey, expiresAt: Date.now() + FORECAST_CACHE_MS, result: fiveDayResult };
-        return fiveDayResult;
+        try {
+            const fiveDayResult = await this.fetchFiveDayForecast(requestedDays, lat, lon);
+            this.forecastCache = { key: cacheKey, expiresAt: Date.now() + FORECAST_CACHE_MS, result: fiveDayResult };
+            return fiveDayResult;
+        }
+        catch (error) {
+            console.warn('OpenWeather 5-day forecast also unavailable, falling back to local climate estimate:', this.toErrorMessage(error));
+            const localResult = this.buildLocalClimateForecast(requestedDays);
+            this.forecastCache = { key: cacheKey, expiresAt: Date.now() + FORECAST_CACHE_MS, result: localResult };
+            return localResult;
+        }
+    }
+    /**
+     * Builds a forecast purely from the precomputed NASA POWER climatology
+     * table (no network call) - a historical "what this day usually looks
+     * like" estimate, not a real forecast. Used when OpenWeatherMap is
+     * unavailable, so the feature degrades to a labeled estimate instead of
+     * failing outright.
+     */
+    buildLocalClimateForecast(requestedDays) {
+        const days = [];
+        const today = new Date();
+        for (let offset = 0; offset < requestedDays; offset++) {
+            const targetDate = new Date(today);
+            targetDate.setUTCDate(targetDate.getUTCDate() + offset);
+            const climatology = (0, climateClimatology_1.getClimatologyForDate)(targetDate);
+            if (!climatology)
+                continue;
+            const heatIndexC = Number(this.calculateHeatIndexC(climatology.avgMaxTempC, climatology.avgHumidityPercent).toFixed(1));
+            days.push({
+                source: 'climate-estimate',
+                location: this.schoolLocationName,
+                date: targetDate.toISOString().slice(0, 10),
+                temperatureC: climatology.avgMaxTempC,
+                humidityPercent: climatology.avgHumidityPercent,
+                condition: 'Historical seasonal estimate',
+                windSpeedMps: 0,
+                pressureHpa: 0,
+                heatIndexC,
+                heatLevel: this.getHeatLevel(heatIndexC),
+            });
+        }
+        return {
+            requestedDays,
+            mode: 'local-climate-estimate',
+            location: this.schoolLocationName,
+            days,
+            notes: [
+                'Live forecast data was unavailable. Showing a historical seasonal estimate built from NASA POWER climate data for this location, not a live forecast.',
+            ],
+        };
     }
     async fetchHistoricalSnapshots(lat, lon, unixTime, intervalHours) {
         const { data } = await axios_1.default.get('https://api.openweathermap.org/data/3.0/onecall/timemachine', {
