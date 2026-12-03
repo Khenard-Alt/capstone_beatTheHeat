@@ -37,8 +37,35 @@ export const getHeatIndexHistory = async (
 		const period = (req.query.period as string) || 'daily';
 		const limit = parseInt(req.query.limit as string) || 7;
 
+		// Custom date-range filtering (Climate History: filter by month/week/
+		// day/year) - when both are given, they replace the relative
+		// daily/weekly/monthly windows below with an explicit [startDate,
+		// endDate] range instead.
+		const startDateParam = typeof req.query.startDate === 'string' ? req.query.startDate : null;
+		const endDateParam = typeof req.query.endDate === 'string' ? req.query.endDate : null;
+		const customRangeStart = startDateParam ? new Date(`${startDateParam}T00:00:00.000Z`) : null;
+		const customRangeEnd = endDateParam ? new Date(`${endDateParam}T23:59:59.999Z`) : null;
+		const isCustomRange =
+			customRangeStart !== null &&
+			customRangeEnd !== null &&
+			!Number.isNaN(customRangeStart.getTime()) &&
+			!Number.isNaN(customRangeEnd.getTime()) &&
+			customRangeStart.getTime() <= customRangeEnd.getTime();
+
 		const client = getSupabaseAdminClient();
 		if (!client) {
+			// A custom historical range has no meaningful synthetic substitute —
+			// fabricating data for a specific date range the user picked would be
+			// actively misleading, unlike the relative-window fallback below.
+			if (isCustomRange) {
+				res.status(200).json({
+					success: true,
+					message: 'Database not configured; no historical data available for the requested date range.',
+					data: [],
+					metadata: { startDate: startDateParam, endDate: endDateParam, count: 0 },
+				});
+				return;
+			}
 			const data = await fallbackHistory(period, limit);
 			res.status(200).json({
 				success: true,
@@ -60,16 +87,20 @@ export const getHeatIndexHistory = async (
 		// pulling only the latest 500 rows regardless of period starved
 		// weekly/monthly of any data older than a few hours once heat index
 		// logging ran frequently, since those rows never made it past the cap.
-		const periodCutoff = new Date(
-			Date.now() - (period === 'daily' ? 24 : period === 'weekly' ? 7 * 24 : 30 * 24) * 60 * 60 * 1000
-		);
-		const periodRowCap = period === 'daily' ? 2000 : period === 'weekly' ? 5000 : 10000;
+		const periodCutoff = isCustomRange
+			? (customRangeStart as Date)
+			: new Date(Date.now() - (period === 'daily' ? 24 : period === 'weekly' ? 7 * 24 : 30 * 24) * 60 * 60 * 1000);
+		const periodRowCap = isCustomRange ? 20000 : period === 'daily' ? 2000 : period === 'weekly' ? 5000 : 10000;
 
 		// Fetch heat index logs and optional linked weather rows by weather_data_id.
-		const { data: rawLogs, error: fetchError } = await client
+		let historyQuery = client
 			.from('heat_index_logs')
 			.select('created_at, observed_at, weather_data_id, heat_index_c, heat_level')
-			.gte('created_at', periodCutoff.toISOString())
+			.gte('created_at', periodCutoff.toISOString());
+		if (isCustomRange) {
+			historyQuery = historyQuery.lte('created_at', (customRangeEnd as Date).toISOString());
+		}
+		const { data: rawLogs, error: fetchError } = await historyQuery
 			.order('created_at', { ascending: false })
 			.limit(periodRowCap);
 
@@ -121,7 +152,15 @@ export const getHeatIndexHistory = async (
 				const date = new Date(observedAt);
 				let key: string;
 
-				if (period === 'daily') {
+				if (isCustomRange) {
+					// Explicit range: membership is the [startDate, endDate] bounds
+					// already applied in the query, not a relative "daysAgo" window.
+					// Always grouped by calendar day - a custom range is typically
+					// wider than a day, and per-hour buckets would be unreadable.
+					key = date.toISOString().slice(0, 10);
+					if (!grouped.has(key)) grouped.set(key, []);
+					grouped.get(key)!.push(log);
+				} else if (period === 'daily') {
 					// Last 24 hours, grouped by hour
 					const hoursAgo = Math.floor(
 						(Date.now() - date.getTime()) / (1000 * 60 * 60)
@@ -195,11 +234,12 @@ export const getHeatIndexHistory = async (
 						(a, b) =>
 							new Date(a.time).getTime() - new Date(b.time).getTime()
 					);
-			} else {
-				// If no real data for the period, use fallback generated data
+			} else if (!isCustomRange) {
+				// If no real data for the period, use fallback generated data.
+				// Not done for a custom range - see the no-client branch above for why.
 				data = await fallbackHistory(period, limit);
 			}
-		} else if (rawLogs && rawLogs.length === 0) {
+		} else if (rawLogs && rawLogs.length === 0 && !isCustomRange) {
 			// No logic error, just no logs in DB yet
 			data = await fallbackHistory(period, limit);
 		}
@@ -216,11 +256,9 @@ export const getHeatIndexHistory = async (
 		res.status(200).json({
 			success: true,
 			data,
-			metadata: {
-				period,
-				limit,
-				count: data.length,
-			},
+			metadata: isCustomRange
+				? { startDate: startDateParam, endDate: endDateParam, count: data.length }
+				: { period, limit, count: data.length },
 		});
 	} catch (error) {
 		next(error);

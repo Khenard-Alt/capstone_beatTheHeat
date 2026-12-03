@@ -172,13 +172,30 @@ explanation rather than a conditional chart overlay:
 **Risk:** low. Presentation-only, one new static section in an existing
 page, no data-shape or scheduling changes.
 
-## Phase 3 — Frontend items from the same notes (independent of the above)
+## Phase 3 — Frontend items from the same notes — DONE
 
-Carried over from `commentAndsuggestionsLAst.md`, not blocked by Phase 1/2:
+Carried over from `commentAndsuggestionsLAst.md`.
 
-- Climate History: add filtering by month/week/day/year (search or calendar
-  picker).
-- Make the forecast visible in the system UI, not just computed server-side.
+1. **Climate History date-range filter.** `heatIndexController.ts`'s
+   `getHeatIndexHistory` now accepts optional `startDate`/`endDate` query
+   params (`YYYY-MM-DD`) that replace the relative daily/weekly/monthly
+   window with an explicit range, grouped by calendar day. No synthetic
+   fallback data is generated for a custom range (unlike the relative-window
+   fallback) - fabricating data for a date range the user deliberately picked
+   would be misleading. `HeatIndex.tsx` adds a "Custom" button next to
+   Daily/Weekly/Monthly that reveals two date inputs; covers month, week, day,
+   or year lookups depending on the range picked, without needing separate
+   controls for each granularity.
+2. **Forecast visibility.** Added a "7-Day Forecast Outlook" card to
+   `HeatIndex.tsx`, pulling from the same `/api/weather/forecast` endpoint
+   the Front Screen kiosk already used. When the backend's Phase 2a local
+   climate-estimate fallback is active (`mode: 'local-climate-estimate'`),
+   the card shows a note that it's a historical estimate, not a live
+   forecast - the frontend previously ignored `mode` entirely.
+
+**Risk:** low. Additive UI and an additive, backward-compatible query param
+on an existing endpoint; the existing period-based behavior is unchanged
+when `startDate`/`endDate` are omitted.
 
 ## Suggested order
 

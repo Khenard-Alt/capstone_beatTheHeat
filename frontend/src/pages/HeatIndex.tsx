@@ -34,6 +34,13 @@ interface HeatIndexData {
 
 export const HeatIndex: React.FC = () => {
   const [viewMode, setViewMode] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+  // A custom [startDate, endDate] range takes over from the relative
+  // daily/weekly/monthly window above when both dates are set — lets staff
+  // look up a specific month, week, or stretch of days/years instead of only
+  // "the last N days from now".
+  const [useCustomRange, setUseCustomRange] = useState(false);
+  const [customStartDate, setCustomStartDate] = useState('');
+  const [customEndDate, setCustomEndDate] = useState('');
   const [data, setData] = useState<HeatIndexData[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,15 +51,59 @@ export const HeatIndex: React.FC = () => {
     avg: 0,
   });
 
+  interface ForecastDay {
+    date: string;
+    heatIndexC: number;
+    source: string;
+  }
+  const [forecastDays, setForecastDays] = useState<ForecastDay[]>([]);
+  const [forecastMode, setForecastMode] = useState<string | null>(null);
+  const [forecastLoading, setForecastLoading] = useState(false);
+
+  // Independent of the history filters above - this is "what's coming", not
+  // "what already happened", so it doesn't need to react to viewMode/custom
+  // range changes. Fetched once on mount.
   useEffect(() => {
+    const fetchForecast = async () => {
+      try {
+        setForecastLoading(true);
+        const response = await apiClient.get('/api/weather/forecast', { params: { days: 7 } });
+        if (response.data?.success && response.data?.data) {
+          setForecastDays(response.data.data.days ?? []);
+          setForecastMode(response.data.data.mode ?? null);
+        }
+      } catch (err) {
+        console.error('Failed to fetch forecast outlook:', err);
+      } finally {
+        setForecastLoading(false);
+      }
+    };
+
+    fetchForecast();
+  }, []);
+
+  const isCustomRangeReady = useCustomRange && !!customStartDate && !!customEndDate;
+
+  useEffect(() => {
+    // Waiting for the user to finish picking both ends of a custom range —
+    // nothing to fetch yet, don't hit the API with a half-picked range, and
+    // don't leave the previous view's chart up looking current.
+    if (useCustomRange && !isCustomRangeReady) {
+      setData([]);
+      setCurrentStats({ heatIndex: 0, max: 0, min: 0, avg: 0 });
+      return;
+    }
+
     const fetchHeatIndexHistory = async () => {
       try {
         setLoading(true);
         const response = await apiClient.get('/api/heat-index/history', {
-          params: { 
-            period: viewMode,
-            limit: viewMode === 'daily' ? 24 : (viewMode === 'weekly' ? 7 : 30),
-          },
+          params: isCustomRangeReady
+            ? { startDate: customStartDate, endDate: customEndDate }
+            : {
+                period: viewMode,
+                limit: viewMode === 'daily' ? 24 : (viewMode === 'weekly' ? 7 : 30),
+              },
         });
 
         if (response.data.success && response.data.data) {
@@ -98,7 +149,7 @@ export const HeatIndex: React.FC = () => {
     };
 
     fetchHeatIndexHistory();
-  }, [viewMode]);
+  }, [viewMode, isCustomRangeReady, customStartDate, customEndDate]);
 
   const currentLevel = getHeatLevel(currentStats.heatIndex);
   const xKey = 'displayTime';
@@ -176,25 +227,51 @@ export const HeatIndex: React.FC = () => {
           <div className="view-mode-buttons">
             <Button
               size="small"
-              variant={viewMode === 'daily' ? 'primary' : 'outline'}
-              onClick={() => setViewMode('daily')}
+              variant={!useCustomRange && viewMode === 'daily' ? 'primary' : 'outline'}
+              onClick={() => { setUseCustomRange(false); setViewMode('daily'); }}
             >
               Daily
             </Button>
             <Button
               size="small"
-              variant={viewMode === 'weekly' ? 'primary' : 'outline'}
-              onClick={() => setViewMode('weekly')}
+              variant={!useCustomRange && viewMode === 'weekly' ? 'primary' : 'outline'}
+              onClick={() => { setUseCustomRange(false); setViewMode('weekly'); }}
             >
               Weekly
             </Button>
             <Button
               size="small"
-              variant={viewMode === 'monthly' ? 'primary' : 'outline'}
-              onClick={() => setViewMode('monthly')}
+              variant={!useCustomRange && viewMode === 'monthly' ? 'primary' : 'outline'}
+              onClick={() => { setUseCustomRange(false); setViewMode('monthly'); }}
             >
               Monthly
             </Button>
+            <Button
+              size="small"
+              variant={useCustomRange ? 'primary' : 'outline'}
+              onClick={() => setUseCustomRange(true)}
+            >
+              Custom
+            </Button>
+            {useCustomRange && (
+              <div className="custom-range-picker">
+                <input
+                  type="date"
+                  aria-label="Start date"
+                  value={customStartDate}
+                  max={customEndDate || undefined}
+                  onChange={(e) => setCustomStartDate(e.target.value)}
+                />
+                <span>to</span>
+                <input
+                  type="date"
+                  aria-label="End date"
+                  value={customEndDate}
+                  min={customStartDate || undefined}
+                  onChange={(e) => setCustomEndDate(e.target.value)}
+                />
+              </div>
+            )}
           </div>
         }
       >
@@ -272,6 +349,40 @@ export const HeatIndex: React.FC = () => {
           )}
         </Card>
       </div>
+
+      <Card title="7-Day Forecast Outlook">
+        {forecastMode === 'local-climate-estimate' && (
+          <div className="forecast-estimate-note">
+            Live forecast data is currently unavailable. Showing a historical
+            seasonal estimate based on climate data for this location, not a
+            live forecast.
+          </div>
+        )}
+        {forecastLoading && <div className="loading-state">Loading...</div>}
+        {!forecastLoading && forecastDays.length > 0 && (
+          <Chart
+            data={forecastDays.map((day) => ({
+              ...day,
+              displayDate: formatDateTimeCompact(day.date),
+            }))}
+            type="line"
+            dataKeys={[
+              {
+                key: 'heatIndexC',
+                name: 'Forecast Heat Index (°C)',
+                color: CHART_COLORS.heatIndex,
+              },
+            ]}
+            xAxisKey="displayDate"
+            xAxisAngle={-12}
+            xAxisHeight={72}
+            height={260}
+          />
+        )}
+        {!forecastLoading && forecastDays.length === 0 && (
+          <div className="empty-state">Forecast data is unavailable right now.</div>
+        )}
+      </Card>
     </div>
   );
 };
