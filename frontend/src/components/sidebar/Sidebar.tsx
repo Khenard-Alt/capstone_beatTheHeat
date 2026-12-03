@@ -62,7 +62,7 @@ interface SidebarMenuItem {
   icon: React.ReactNode;
   label: string;
   roles: string[];
-  badge: number | null;
+  badge: boolean;
   menuKey?: string;
   children?: SidebarSectionLink[];
 }
@@ -71,8 +71,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, userRole, onLogout, on
   const { user } = useAuth();
   const [networkStatus, setNetworkStatus] = useState<'online' | 'offline' | 'slow'>('online');
   const [showNetworkStatus, setShowNetworkStatus] = useState(false);
-  const [unreadNotificationCount, setUnreadNotificationCount] = useState<number | null>(null);
-  const [pendingIncidentCount, setPendingIncidentCount] = useState<number | null>(null);
+  const [hasUnreadNotification, setHasUnreadNotification] = useState(false);
+  const [hasPendingIncident, setHasPendingIncident] = useState(false);
   const location = useLocation();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const networkStatusRef = useRef<'online' | 'offline' | 'slow'>('online');
@@ -80,7 +80,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, userRole, onLogout, on
   const sidebarClasses = ['sidebar', isOpen ? 'sidebar-open' : ''].filter(Boolean).join(' ');
 
   const parentMenuItems: SidebarMenuItem[] = [
-    { path: '/parent/dashboard', icon: <MdDashboard />, label: 'Dashboard', roles: ['parent'], badge: null },
+    { path: '/parent/dashboard', icon: <MdDashboard />, label: 'Dashboard', roles: ['parent'], badge: false },
     {
       path: '/parent/questions-concerns',
       icon: <MdForum />,
@@ -88,7 +88,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, userRole, onLogout, on
       roles: ['parent'],
       // No unread-tracking exists for parent/teacher messages yet, so this
       // stays null instead of showing a fabricated count.
-      badge: null,
+      badge: false,
       menuKey: 'questions-concerns',
       children: [
         { path: '/parent/questions-concerns', label: "Questions & Concerns", icon: <MdForum />, sectionId: 'question-and-concern-top' },
@@ -102,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, userRole, onLogout, on
       roles: ['parent'],
       // No unread-tracking exists for announcements yet, so this stays null
       // instead of showing a fabricated count.
-      badge: null,
+      badge: false,
       menuKey: 'announcements',
       children: [
         { path: '/parent/announcements', label: 'Announcement', icon: <MdCampaign />, sectionId: 'announcements-top' },
@@ -110,26 +110,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, userRole, onLogout, on
         { path: '/parent/announcements', label: 'Active Advisories', icon: <MdAutoAwesome />, sectionId: 'active-advisories' },
       ],
     },
-    { path: '/parent/chatbot', icon: <MdChat />, label: 'Chatbot', roles: ['parent'], badge: null },
-    { path: '/parent/profile-settings', icon: <MdPerson />, label: 'Profile / Settings', roles: ['parent'], badge: null },
+    { path: '/parent/chatbot', icon: <MdChat />, label: 'Chatbot', roles: ['parent'], badge: false },
+    { path: '/parent/profile-settings', icon: <MdPerson />, label: 'Profile / Settings', roles: ['parent'], badge: false },
   ];
 
   const principalMenuItems: SidebarMenuItem[] = [
-    { path: '/principal/dashboard', icon: <MdDashboard />, label: 'Dashboard', roles: ['principal'], badge: null },
-    { path: '/principal/reports', icon: <MdCampaign />, label: 'Overall Reports', roles: ['principal'], badge: null },
-    { path: '/principal/announcements', icon: <MdCampaign />, label: 'Announcements', roles: ['principal'], badge: null },
-    { path: '/principal/chatbot', icon: <MdChat />, label: 'Chatbot', roles: ['principal'], badge: null },
-    { path: '/principal/profile-settings', icon: <MdPerson />, label: 'Profile / Settings', roles: ['principal'], badge: null },
+    { path: '/principal/dashboard', icon: <MdDashboard />, label: 'Dashboard', roles: ['principal'], badge: false },
+    { path: '/principal/reports', icon: <MdCampaign />, label: 'Overall Reports', roles: ['principal'], badge: false },
+    { path: '/principal/announcements', icon: <MdCampaign />, label: 'Announcements', roles: ['principal'], badge: false },
+    { path: '/principal/chatbot', icon: <MdChat />, label: 'Chatbot', roles: ['principal'], badge: false },
+    { path: '/principal/profile-settings', icon: <MdPerson />, label: 'Profile / Settings', roles: ['principal'], badge: false },
   ];
 
   const headTeacherMenuItems: SidebarMenuItem[] = [
-    { path: '/head-teacher/dashboard', icon: <MdDashboard />, label: 'Dashboard', roles: ['head-teacher'], badge: null },
+    { path: '/head-teacher/dashboard', icon: <MdDashboard />, label: 'Dashboard', roles: ['head-teacher'], badge: false },
     {
       path: '/head-teacher/incident-review',
       icon: <MdHealthAndSafety />,
       label: 'Incident Review',
       roles: ['head-teacher'],
-      badge: pendingIncidentCount,
+      badge: hasPendingIncident,
       menuKey: 'incident-review',
       children: [
         { path: '/head-teacher/incident-review', label: 'Review Queue', icon: <MdHealthAndSafety />, sectionId: 'incident-review-top' },
@@ -141,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, userRole, onLogout, on
       icon: <MdCampaign />,
       label: 'Announcements',
       roles: ['head-teacher'],
-      badge: null,
+      badge: false,
       menuKey: 'announcements',
       children: [
         { path: '/head-teacher/advisories', label: 'Advisories', icon: <MdAutoAwesome />, sectionId: 'advisories-top' },
@@ -149,53 +149,53 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, userRole, onLogout, on
         { path: '/head-teacher/advisories', label: 'Heat Data', icon: <MdThermostat />, sectionId: 'heat-data-top' },
       ],
     },
-    { path: '/head-teacher/parent-verifications', icon: <MdVerifiedUser />, label: 'Parent Verifications', roles: ['head-teacher'], badge: null },
-    { path: '/head-teacher/chatbot', icon: <MdChat />, label: 'Chatbot', roles: ['head-teacher'], badge: null },
-    { path: '/head-teacher/profile-settings', icon: <MdPerson />, label: 'Profile / Settings', roles: ['head-teacher'], badge: null },
+    { path: '/head-teacher/parent-verifications', icon: <MdVerifiedUser />, label: 'Parent Verifications', roles: ['head-teacher'], badge: false },
+    { path: '/head-teacher/chatbot', icon: <MdChat />, label: 'Chatbot', roles: ['head-teacher'], badge: false },
+    { path: '/head-teacher/profile-settings', icon: <MdPerson />, label: 'Profile / Settings', roles: ['head-teacher'], badge: false },
   ];
 
     const teacherMenuItems: SidebarMenuItem[] = [
-      { path: '/teacher/dashboard', icon: <MdDashboard />, label: 'Dashboard', roles: ['teacher'], badge: null },
+      { path: '/teacher/dashboard', icon: <MdDashboard />, label: 'Dashboard', roles: ['teacher'], badge: false },
       {
         path: '/teacher/messages',
         icon: <MdForum />,
         label: "Parent's Panel",
         roles: ['teacher'],
-        badge: null,
+        badge: false,
         menuKey: 'questions-concerns',
         children: [
           { path: '/teacher/messages', label: 'Inbox', icon: <MdChat />, sectionId: 'teacher-messages-top' },
           { path: '/teacher/messages', label: 'Compose Reply', icon: <MdForum />, sectionId: 'teacher-message-compose' },
         ],
       },
-      { path: '/teacher/incident-reports', icon: <MdCampaign />, label: 'Incident Reports', roles: ['teacher'], badge: null },
-      { path: '/teacher/staff-messages', icon: <MdForum />, label: 'Staff Messages', roles: ['teacher'], badge: null },
+      { path: '/teacher/incident-reports', icon: <MdCampaign />, label: 'Incident Reports', roles: ['teacher'], badge: false },
+      { path: '/teacher/staff-messages', icon: <MdForum />, label: 'Staff Messages', roles: ['teacher'], badge: false },
       {
         path: '/teacher/advisories',
         icon: <MdCampaign />,
         label: 'Advisories',
         roles: ['teacher'],
-        badge: null,
+        badge: false,
         menuKey: 'announcements',
         children: [
           { path: '/teacher/advisories', label: 'Heat Data & Advisories', icon: <MdAutoAwesome />, sectionId: 'advisories-top' },
           { path: '/teacher/advisories', label: 'Principal Announcements', icon: <MdCampaign />, sectionId: 'principal-announcements' },
         ],
       },
-      { path: '/teacher/chatbot', icon: <MdChat />, label: 'Chatbot', roles: ['teacher'], badge: null },
-      { path: '/teacher/profile-settings', icon: <MdPerson />, label: 'Profile / Settings', roles: ['teacher'], badge: null },
+      { path: '/teacher/chatbot', icon: <MdChat />, label: 'Chatbot', roles: ['teacher'], badge: false },
+      { path: '/teacher/profile-settings', icon: <MdPerson />, label: 'Profile / Settings', roles: ['teacher'], badge: false },
     ];
 
   const defaultMenuItems: SidebarMenuItem[] = [
-    { path: '/admin', icon: <MdDashboard />, label: 'Admin Dashboard', roles: ['admin'], badge: null },
-    { path: '/dashboard', icon: <MdDashboard />, label: 'Dashboard', roles: ['teacher', 'staff'], badge: null },
-    { path: '/heat-index', icon: <MdThermostat />, label: 'Heat Index', roles: ['admin', 'teacher', 'staff'], badge: null },
-    { path: '/health-advisory', icon: <MdHealthAndSafety />, label: 'Health Advisory', roles: ['admin', 'teacher', 'staff'], badge: null },
-    { path: '/notifications', icon: <MdNotifications />, label: 'Notifications', roles: ['admin', 'teacher', 'staff'], badge: unreadNotificationCount },
-    { path: '/schools', icon: <MdSchool />, label: 'School Management', roles: ['admin'], badge: null },
-    { path: '/admin/parent-verifications', icon: <MdVerifiedUser />, label: 'Parent Verifications', roles: ['admin'], badge: null },
-    { path: '/profile', icon: <MdPerson />, label: 'Profile', roles: ['admin', 'teacher', 'staff'], badge: null },
-    { path: '/settings', icon: <MdSettings />, label: 'Settings', roles: ['admin', 'teacher', 'staff'], badge: null },
+    { path: '/admin', icon: <MdDashboard />, label: 'Admin Dashboard', roles: ['admin'], badge: false },
+    { path: '/dashboard', icon: <MdDashboard />, label: 'Dashboard', roles: ['teacher', 'staff'], badge: false },
+    { path: '/heat-index', icon: <MdThermostat />, label: 'Heat Index', roles: ['admin', 'teacher', 'staff'], badge: false },
+    { path: '/health-advisory', icon: <MdHealthAndSafety />, label: 'Health Advisory', roles: ['admin', 'teacher', 'staff'], badge: false },
+    { path: '/notifications', icon: <MdNotifications />, label: 'Notifications', roles: ['admin', 'teacher', 'staff'], badge: hasUnreadNotification },
+    { path: '/schools', icon: <MdSchool />, label: 'School Management', roles: ['admin'], badge: false },
+    { path: '/admin/parent-verifications', icon: <MdVerifiedUser />, label: 'Parent Verifications', roles: ['admin'], badge: false },
+    { path: '/profile', icon: <MdPerson />, label: 'Profile', roles: ['admin', 'teacher', 'staff'], badge: false },
+    { path: '/settings', icon: <MdSettings />, label: 'Settings', roles: ['admin', 'teacher', 'staff'], badge: false },
   ];
 
   const getMenuItems = () => {
@@ -423,28 +423,28 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, userRole, onLogout, on
     };
   }, []);
 
-  // Real sidebar badge counts. Notifications and pending incidents both have
-  // genuine status fields to count from; other badges (parent messages,
-  // announcements) have no unread-tracking in the schema, so they stay null
-  // (no badge) rather than show a fabricated number.
+  // Sidebar badges are a plain "something's new" dot, not a count, so a
+  // single page of rows is enough to answer "is there at least one."
   useEffect(() => {
     if (!user?.id) return;
     const role = userRole ?? user.role;
-    const wantsNotificationBadge = ['admin', 'teacher', 'staff'].includes(role as string);
+    // 'teacher' deliberately excluded: teacherMenuItems has no /notifications
+    // entry, so fetching this for teachers would just be a wasted poll.
+    const wantsNotificationBadge = ['admin', 'staff'].includes(role as string);
     const wantsIncidentBadge = role === 'head-teacher';
     if (!wantsNotificationBadge && !wantsIncidentBadge) return;
 
     let cancelled = false;
 
-    const loadCounts = async () => {
+    const loadFlags = async () => {
       if (wantsNotificationBadge) {
         try {
           const notifications = await fetchNotifications(user.id, 100, 0);
           if (!cancelled) {
-            setUnreadNotificationCount(notifications.filter((n) => n.status === 'unread').length);
+            setHasUnreadNotification(notifications.some((n) => n.status === 'unread'));
           }
         } catch {
-          // leave the previous count in place; a transient fetch failure
+          // leave the previous flag in place; a transient fetch failure
           // shouldn't flash the badge away
         }
       }
@@ -454,19 +454,28 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, userRole, onLogout, on
           const { data } = await apiClient.get('/api/incidents', { params: { limit: 100, offset: 0 } });
           const incidents: Array<{ status?: string }> = data?.data ?? [];
           if (!cancelled) {
-            setPendingIncidentCount(incidents.filter((i) => i.status === 'pending').length);
+            setHasPendingIncident(incidents.some((i) => i.status === 'pending'));
           }
         } catch {
-          // same as above — keep the last known count on a transient error
+          // same as above — keep the last known flag on a transient error
         }
       }
     };
 
-    void loadCounts();
-    const pollId = window.setInterval(() => void loadCounts(), 60000);
+    void loadFlags();
+    // Skip the network round-trip while the tab is backgrounded; catch up
+    // immediately once it's visible again instead of waiting for the next tick.
+    const pollId = window.setInterval(() => {
+      if (!document.hidden) void loadFlags();
+    }, 60000);
+    const onVisibilityChange = () => {
+      if (!document.hidden) void loadFlags();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       cancelled = true;
       window.clearInterval(pollId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [user?.id, user?.role, userRole]);
 
@@ -529,9 +538,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, userRole, onLogout, on
                   >
                     <span className="sidebar-icon">{item.icon}</span>
                     <span className="sidebar-label">{item.label}</span>
-                    {item.badge && item.badge > 0 && (
-                      <span className="sidebar-badge">{item.badge}</span>
-                    )}
+                    {item.badge && <span className="sidebar-badge-dot" aria-label="New" />}
                     <span className={`sidebar-accordion-icon ${item.menuKey && openMenu === item.menuKey ? 'is-open' : ''}`}>
                       <MdKeyboardArrowDown />
                     </span>
@@ -580,9 +587,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, userRole, onLogout, on
                   >
                     <span className="sidebar-icon">{item.icon}</span>
                     <span className="sidebar-label">{item.label}</span>
-                    {item.badge && item.badge > 0 && (
-                      <span className="sidebar-badge">{item.badge}</span>
-                    )}
+                    {item.badge && <span className="sidebar-badge-dot" aria-label="New" />}
                   </NavLink>
                 )}
             </li>

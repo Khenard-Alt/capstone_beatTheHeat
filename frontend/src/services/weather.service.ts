@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from 'axios';
 import type { WeatherData, HeatLevel } from '../types';
 import { apiClient } from './api';
 import type { ApiEnvelope } from './api';
@@ -49,7 +50,7 @@ const toUiWeather = (payload: BackendWeatherSnapshot): WeatherData => ({
 	heatLevel: normalizeHeatLevel(payload.heatLevel),
 });
 
-export const fetchCurrentWeather = async (): Promise<WeatherData> => {
-	const { data } = await apiClient.get<ApiEnvelope<BackendWeatherSnapshot>>('/api/weather/current');
+export const fetchCurrentWeather = async (config?: AxiosRequestConfig): Promise<WeatherData> => {
+	const { data } = await apiClient.get<ApiEnvelope<BackendWeatherSnapshot>>('/api/weather/current', config);
 	return toUiWeather(data.data);
 };

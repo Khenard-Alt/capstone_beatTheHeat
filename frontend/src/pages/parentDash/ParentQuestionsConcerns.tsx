@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { fetchParentMessages, sendParentMessage, type ParentMessage } from '../../services/parentMessages.service';
 import { fetchUsersByRole, type AppUser } from '../../services/users.service';
 import { apiClient } from '../../services/api';
+import { NO_SUBJECT_PLACEHOLDER } from '../../constants/messaging';
 import { ParentSectionPage } from './ParentSectionPage';
 import '../../styles/ParentQuestionsConcerns.css';
 import '../../styles/Messenger.css';
@@ -23,11 +24,6 @@ const formatTime = (value?: string | null) => {
 };
 
 const getDisplayName = (person?: AppUser) => (person ? `${person.firstName} ${person.lastName}`.trim() : 'Unknown teacher');
-
-// Sentinel for "no subject was typed" — kept out of view (see render below)
-// instead of shown as text, since any placeholder text here reads either
-// like a stale baked-in name or, worse, like an "unread" indicator.
-const NO_SUBJECT_PLACEHOLDER = '(no subject)';
 
 export const ParentQuestionsConcerns: React.FC = () => {
   const { user } = useAuth();

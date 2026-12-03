@@ -47,6 +47,20 @@ const ROLE_TIPS: Record<ChatbotAudience, string[]> = {
 	],
 };
 
+// Uniformly picks `count` distinct items from `items` (Fisher–Yates partial
+// shuffle) — unlike `sort(() => Math.random() - 0.5)`, this gives every item
+// an equal chance of being selected.
+const pickRandomTips = (items: string[], count: number): string[] => {
+	const pool = [...items];
+	const picked: string[] = [];
+	for (let i = 0; i < count && pool.length > 0; i++) {
+		const index = Math.floor(Math.random() * pool.length);
+		picked.push(pool[index]);
+		pool.splice(index, 1);
+	}
+	return picked;
+};
+
 export interface HumanizedFallback {
 	text: string;
 	meta: string;
@@ -62,9 +76,12 @@ export const buildHumanizedFallback = async (audience: ChatbotAudience): Promise
 	const tips = ROLE_TIPS[audience];
 
 	try {
-		const weather = await fetchCurrentWeather();
+		// Short, non-retried timeout: this already runs after the advisory
+		// call's own retries have been exhausted, so it must not stack another
+		// long wait on top before showing the user anything.
+		const weather = await fetchCurrentWeather({ timeout: 4000 });
 		const levelLabel = HEAT_LEVEL_LABEL[weather.heatLevel] ?? weather.heatLevel;
-		const pickedTips = [...tips].sort(() => Math.random() - 0.5).slice(0, 2);
+		const pickedTips = pickRandomTips(tips, 2);
 
 		return {
 			text: [
