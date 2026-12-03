@@ -3,6 +3,7 @@ import { env, hasWeatherApiKey } from '../config/environment';
 import { WeatherForecastDay, WeatherSnapshot } from '../types';
 import { auditLogService } from './auditLog.service';
 import { getHeatThresholds } from '../config/heatThresholds';
+import { getClimatologyForDate } from '../knowledge/climateClimatology';
 
 interface OpenWeatherResponse {
 	name: string;
@@ -80,7 +81,7 @@ export interface WeatherBackfillResult {
 
 export interface WeatherForecastResult {
 	requestedDays: number;
-	mode: 'onecall-daily' | 'five-day-forecast' | 'current-api-no-key';
+	mode: 'onecall-daily' | 'five-day-forecast' | 'local-climate-estimate';
 	location: string;
 	days: WeatherForecastDay[];
 	notes: string[];
@@ -212,28 +213,17 @@ class WeatherService {
 			return this.forecastCache.result;
 		}
 
+		// The local climate-history estimate never depends on OpenWeatherMap, so
+		// the forecast feature always has something to answer with even if the
+		// API key is missing or the API itself is unreachable — see Phase 2a in
+		// backend/docs/dataset/PLAN_climate_data_integration.md. Live data is
+		// still preferred when it's reachable, since a real forecast beats a
+		// historical average, but it's no longer required for this feature to
+		// work at all.
 		if (!hasWeatherApiKey()) {
-			const fallback = this.getFallbackWeather();
-			return {
-				requestedDays,
-				mode: 'current-api-no-key',
-				location: fallback.location,
-				days: [
-					{
-						source: fallback.source,
-						location: fallback.location,
-						date: fallback.timestamp.slice(0, 10),
-						temperatureC: fallback.temperatureC,
-						humidityPercent: fallback.humidityPercent,
-						condition: fallback.condition,
-						windSpeedMps: fallback.windSpeedMps,
-						pressureHpa: fallback.pressureHpa,
-						heatIndexC: fallback.heatIndexC,
-						heatLevel: fallback.heatLevel,
-					},
-				],
-				notes: ['OPENWEATHER_API_KEY is missing. Returning fallback-based outlook.'],
-			};
+			const localResult = this.buildLocalClimateForecast(requestedDays);
+			this.forecastCache = { key: cacheKey, expiresAt: Date.now() + FORECAST_CACHE_MS, result: localResult };
+			return localResult;
 		}
 
 		const oneCallResult = await this.tryFetchOneCallForecast(requestedDays, lat, lon);
@@ -242,9 +232,59 @@ class WeatherService {
 			return oneCallResult;
 		}
 
-		const fiveDayResult = await this.fetchFiveDayForecast(requestedDays, lat, lon);
-		this.forecastCache = { key: cacheKey, expiresAt: Date.now() + FORECAST_CACHE_MS, result: fiveDayResult };
-		return fiveDayResult;
+		try {
+			const fiveDayResult = await this.fetchFiveDayForecast(requestedDays, lat, lon);
+			this.forecastCache = { key: cacheKey, expiresAt: Date.now() + FORECAST_CACHE_MS, result: fiveDayResult };
+			return fiveDayResult;
+		} catch (error) {
+			console.warn('OpenWeather 5-day forecast also unavailable, falling back to local climate estimate:', this.toErrorMessage(error));
+			const localResult = this.buildLocalClimateForecast(requestedDays);
+			this.forecastCache = { key: cacheKey, expiresAt: Date.now() + FORECAST_CACHE_MS, result: localResult };
+			return localResult;
+		}
+	}
+
+	/**
+	 * Builds a forecast purely from the precomputed NASA POWER climatology
+	 * table (no network call) - a historical "what this day usually looks
+	 * like" estimate, not a real forecast. Used when OpenWeatherMap is
+	 * unavailable, so the feature degrades to a labeled estimate instead of
+	 * failing outright.
+	 */
+	private buildLocalClimateForecast(requestedDays: number): WeatherForecastResult {
+		const days: WeatherForecastDay[] = [];
+		const today = new Date();
+
+		for (let offset = 0; offset < requestedDays; offset++) {
+			const targetDate = new Date(today);
+			targetDate.setUTCDate(targetDate.getUTCDate() + offset);
+			const climatology = getClimatologyForDate(targetDate);
+			if (!climatology) continue;
+
+			const heatIndexC = Number(this.calculateHeatIndexC(climatology.avgMaxTempC, climatology.avgHumidityPercent).toFixed(1));
+			days.push({
+				source: 'climate-estimate',
+				location: this.schoolLocationName,
+				date: targetDate.toISOString().slice(0, 10),
+				temperatureC: climatology.avgMaxTempC,
+				humidityPercent: climatology.avgHumidityPercent,
+				condition: 'Historical seasonal estimate',
+				windSpeedMps: 0,
+				pressureHpa: 0,
+				heatIndexC,
+				heatLevel: this.getHeatLevel(heatIndexC),
+			});
+		}
+
+		return {
+			requestedDays,
+			mode: 'local-climate-estimate',
+			location: this.schoolLocationName,
+			days,
+			notes: [
+				'Live forecast data was unavailable. Showing a historical seasonal estimate built from NASA POWER climate data for this location, not a live forecast.',
+			],
+		};
 	}
 
 	private async fetchHistoricalSnapshots(

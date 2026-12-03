@@ -1,0 +1,2198 @@
+[
+  {
+    "doy": 1,
+    "avgMaxTempC": 27.9,
+    "avgHumidityPercent": 89.76,
+    "sampleCount": 27
+  },
+  {
+    "doy": 2,
+    "avgMaxTempC": 27.75,
+    "avgHumidityPercent": 89.7,
+    "sampleCount": 28
+  },
+  {
+    "doy": 3,
+    "avgMaxTempC": 27.66,
+    "avgHumidityPercent": 89.72,
+    "sampleCount": 29
+  },
+  {
+    "doy": 4,
+    "avgMaxTempC": 27.65,
+    "avgHumidityPercent": 89.72,
+    "sampleCount": 30
+  },
+  {
+    "doy": 5,
+    "avgMaxTempC": 27.59,
+    "avgHumidityPercent": 89.62,
+    "sampleCount": 31
+  },
+  {
+    "doy": 6,
+    "avgMaxTempC": 27.47,
+    "avgHumidityPercent": 89.57,
+    "sampleCount": 33
+  },
+  {
+    "doy": 7,
+    "avgMaxTempC": 27.29,
+    "avgHumidityPercent": 89.33,
+    "sampleCount": 33
+  },
+  {
+    "doy": 8,
+    "avgMaxTempC": 27.25,
+    "avgHumidityPercent": 89.06,
+    "sampleCount": 33
+  },
+  {
+    "doy": 9,
+    "avgMaxTempC": 27.2,
+    "avgHumidityPercent": 89.1,
+    "sampleCount": 33
+  },
+  {
+    "doy": 10,
+    "avgMaxTempC": 27.24,
+    "avgHumidityPercent": 88.92,
+    "sampleCount": 33
+  },
+  {
+    "doy": 11,
+    "avgMaxTempC": 27.24,
+    "avgHumidityPercent": 88.65,
+    "sampleCount": 33
+  },
+  {
+    "doy": 12,
+    "avgMaxTempC": 27.09,
+    "avgHumidityPercent": 88.37,
+    "sampleCount": 33
+  },
+  {
+    "doy": 13,
+    "avgMaxTempC": 27.12,
+    "avgHumidityPercent": 88.28,
+    "sampleCount": 33
+  },
+  {
+    "doy": 14,
+    "avgMaxTempC": 27.29,
+    "avgHumidityPercent": 87.93,
+    "sampleCount": 33
+  },
+  {
+    "doy": 15,
+    "avgMaxTempC": 27.38,
+    "avgHumidityPercent": 87.7,
+    "sampleCount": 33
+  },
+  {
+    "doy": 16,
+    "avgMaxTempC": 27.44,
+    "avgHumidityPercent": 87.56,
+    "sampleCount": 33
+  },
+  {
+    "doy": 17,
+    "avgMaxTempC": 27.47,
+    "avgHumidityPercent": 87.25,
+    "sampleCount": 33
+  },
+  {
+    "doy": 18,
+    "avgMaxTempC": 27.57,
+    "avgHumidityPercent": 87.02,
+    "sampleCount": 33
+  },
+  {
+    "doy": 19,
+    "avgMaxTempC": 27.62,
+    "avgHumidityPercent": 86.75,
+    "sampleCount": 33
+  },
+  {
+    "doy": 20,
+    "avgMaxTempC": 27.66,
+    "avgHumidityPercent": 86.33,
+    "sampleCount": 33
+  },
+  {
+    "doy": 21,
+    "avgMaxTempC": 27.64,
+    "avgHumidityPercent": 86.15,
+    "sampleCount": 33
+  },
+  {
+    "doy": 22,
+    "avgMaxTempC": 27.62,
+    "avgHumidityPercent": 85.88,
+    "sampleCount": 33
+  },
+  {
+    "doy": 23,
+    "avgMaxTempC": 27.63,
+    "avgHumidityPercent": 85.69,
+    "sampleCount": 33
+  },
+  {
+    "doy": 24,
+    "avgMaxTempC": 27.47,
+    "avgHumidityPercent": 85.42,
+    "sampleCount": 33
+  },
+  {
+    "doy": 25,
+    "avgMaxTempC": 27.2,
+    "avgHumidityPercent": 85.46,
+    "sampleCount": 33
+  },
+  {
+    "doy": 26,
+    "avgMaxTempC": 27.05,
+    "avgHumidityPercent": 85.51,
+    "sampleCount": 33
+  },
+  {
+    "doy": 27,
+    "avgMaxTempC": 27.03,
+    "avgHumidityPercent": 85.36,
+    "sampleCount": 33
+  },
+  {
+    "doy": 28,
+    "avgMaxTempC": 27.2,
+    "avgHumidityPercent": 85.15,
+    "sampleCount": 33
+  },
+  {
+    "doy": 29,
+    "avgMaxTempC": 27.31,
+    "avgHumidityPercent": 84.96,
+    "sampleCount": 33
+  },
+  {
+    "doy": 30,
+    "avgMaxTempC": 27.41,
+    "avgHumidityPercent": 84.89,
+    "sampleCount": 33
+  },
+  {
+    "doy": 31,
+    "avgMaxTempC": 27.42,
+    "avgHumidityPercent": 84.95,
+    "sampleCount": 33
+  },
+  {
+    "doy": 32,
+    "avgMaxTempC": 27.49,
+    "avgHumidityPercent": 85.03,
+    "sampleCount": 33
+  },
+  {
+    "doy": 33,
+    "avgMaxTempC": 27.57,
+    "avgHumidityPercent": 85.46,
+    "sampleCount": 33
+  },
+  {
+    "doy": 34,
+    "avgMaxTempC": 27.64,
+    "avgHumidityPercent": 85.83,
+    "sampleCount": 33
+  },
+  {
+    "doy": 35,
+    "avgMaxTempC": 27.69,
+    "avgHumidityPercent": 85.9,
+    "sampleCount": 33
+  },
+  {
+    "doy": 36,
+    "avgMaxTempC": 27.73,
+    "avgHumidityPercent": 85.92,
+    "sampleCount": 33
+  },
+  {
+    "doy": 37,
+    "avgMaxTempC": 27.72,
+    "avgHumidityPercent": 85.81,
+    "sampleCount": 33
+  },
+  {
+    "doy": 38,
+    "avgMaxTempC": 27.73,
+    "avgHumidityPercent": 85.67,
+    "sampleCount": 33
+  },
+  {
+    "doy": 39,
+    "avgMaxTempC": 27.67,
+    "avgHumidityPercent": 85.98,
+    "sampleCount": 33
+  },
+  {
+    "doy": 40,
+    "avgMaxTempC": 27.68,
+    "avgHumidityPercent": 86.34,
+    "sampleCount": 33
+  },
+  {
+    "doy": 41,
+    "avgMaxTempC": 27.79,
+    "avgHumidityPercent": 86.53,
+    "sampleCount": 33
+  },
+  {
+    "doy": 42,
+    "avgMaxTempC": 27.98,
+    "avgHumidityPercent": 86.58,
+    "sampleCount": 33
+  },
+  {
+    "doy": 43,
+    "avgMaxTempC": 28.1,
+    "avgHumidityPercent": 86.5,
+    "sampleCount": 33
+  },
+  {
+    "doy": 44,
+    "avgMaxTempC": 28.19,
+    "avgHumidityPercent": 86.13,
+    "sampleCount": 33
+  },
+  {
+    "doy": 45,
+    "avgMaxTempC": 28.29,
+    "avgHumidityPercent": 85.63,
+    "sampleCount": 33
+  },
+  {
+    "doy": 46,
+    "avgMaxTempC": 28.45,
+    "avgHumidityPercent": 85.46,
+    "sampleCount": 33
+  },
+  {
+    "doy": 47,
+    "avgMaxTempC": 28.58,
+    "avgHumidityPercent": 85.19,
+    "sampleCount": 33
+  },
+  {
+    "doy": 48,
+    "avgMaxTempC": 28.71,
+    "avgHumidityPercent": 84.99,
+    "sampleCount": 33
+  },
+  {
+    "doy": 49,
+    "avgMaxTempC": 28.82,
+    "avgHumidityPercent": 85.0,
+    "sampleCount": 33
+  },
+  {
+    "doy": 50,
+    "avgMaxTempC": 28.9,
+    "avgHumidityPercent": 84.7,
+    "sampleCount": 33
+  },
+  {
+    "doy": 51,
+    "avgMaxTempC": 28.93,
+    "avgHumidityPercent": 84.37,
+    "sampleCount": 33
+  },
+  {
+    "doy": 52,
+    "avgMaxTempC": 28.85,
+    "avgHumidityPercent": 83.7,
+    "sampleCount": 33
+  },
+  {
+    "doy": 53,
+    "avgMaxTempC": 28.78,
+    "avgHumidityPercent": 83.15,
+    "sampleCount": 33
+  },
+  {
+    "doy": 54,
+    "avgMaxTempC": 28.76,
+    "avgHumidityPercent": 82.64,
+    "sampleCount": 33
+  },
+  {
+    "doy": 55,
+    "avgMaxTempC": 28.84,
+    "avgHumidityPercent": 82.36,
+    "sampleCount": 33
+  },
+  {
+    "doy": 56,
+    "avgMaxTempC": 29.06,
+    "avgHumidityPercent": 82.34,
+    "sampleCount": 33
+  },
+  {
+    "doy": 57,
+    "avgMaxTempC": 29.22,
+    "avgHumidityPercent": 82.09,
+    "sampleCount": 33
+  },
+  {
+    "doy": 58,
+    "avgMaxTempC": 29.4,
+    "avgHumidityPercent": 81.87,
+    "sampleCount": 33
+  },
+  {
+    "doy": 59,
+    "avgMaxTempC": 29.6,
+    "avgHumidityPercent": 81.66,
+    "sampleCount": 33
+  },
+  {
+    "doy": 60,
+    "avgMaxTempC": 29.8,
+    "avgHumidityPercent": 81.26,
+    "sampleCount": 33
+  },
+  {
+    "doy": 61,
+    "avgMaxTempC": 30.05,
+    "avgHumidityPercent": 80.83,
+    "sampleCount": 33
+  },
+  {
+    "doy": 62,
+    "avgMaxTempC": 30.1,
+    "avgHumidityPercent": 80.8,
+    "sampleCount": 33
+  },
+  {
+    "doy": 63,
+    "avgMaxTempC": 30.16,
+    "avgHumidityPercent": 80.94,
+    "sampleCount": 33
+  },
+  {
+    "doy": 64,
+    "avgMaxTempC": 30.14,
+    "avgHumidityPercent": 81.03,
+    "sampleCount": 33
+  },
+  {
+    "doy": 65,
+    "avgMaxTempC": 30.2,
+    "avgHumidityPercent": 80.95,
+    "sampleCount": 33
+  },
+  {
+    "doy": 66,
+    "avgMaxTempC": 30.18,
+    "avgHumidityPercent": 80.92,
+    "sampleCount": 33
+  },
+  {
+    "doy": 67,
+    "avgMaxTempC": 30.05,
+    "avgHumidityPercent": 80.63,
+    "sampleCount": 33
+  },
+  {
+    "doy": 68,
+    "avgMaxTempC": 29.92,
+    "avgHumidityPercent": 80.3,
+    "sampleCount": 33
+  },
+  {
+    "doy": 69,
+    "avgMaxTempC": 29.84,
+    "avgHumidityPercent": 79.99,
+    "sampleCount": 33
+  },
+  {
+    "doy": 70,
+    "avgMaxTempC": 29.72,
+    "avgHumidityPercent": 79.68,
+    "sampleCount": 33
+  },
+  {
+    "doy": 71,
+    "avgMaxTempC": 29.55,
+    "avgHumidityPercent": 79.91,
+    "sampleCount": 33
+  },
+  {
+    "doy": 72,
+    "avgMaxTempC": 29.39,
+    "avgHumidityPercent": 80.07,
+    "sampleCount": 33
+  },
+  {
+    "doy": 73,
+    "avgMaxTempC": 29.42,
+    "avgHumidityPercent": 79.63,
+    "sampleCount": 33
+  },
+  {
+    "doy": 74,
+    "avgMaxTempC": 29.43,
+    "avgHumidityPercent": 79.49,
+    "sampleCount": 33
+  },
+  {
+    "doy": 75,
+    "avgMaxTempC": 29.47,
+    "avgHumidityPercent": 79.4,
+    "sampleCount": 33
+  },
+  {
+    "doy": 76,
+    "avgMaxTempC": 29.42,
+    "avgHumidityPercent": 79.36,
+    "sampleCount": 33
+  },
+  {
+    "doy": 77,
+    "avgMaxTempC": 29.46,
+    "avgHumidityPercent": 79.09,
+    "sampleCount": 33
+  },
+  {
+    "doy": 78,
+    "avgMaxTempC": 29.59,
+    "avgHumidityPercent": 79.14,
+    "sampleCount": 33
+  },
+  {
+    "doy": 79,
+    "avgMaxTempC": 29.88,
+    "avgHumidityPercent": 79.34,
+    "sampleCount": 33
+  },
+  {
+    "doy": 80,
+    "avgMaxTempC": 30.1,
+    "avgHumidityPercent": 79.34,
+    "sampleCount": 33
+  },
+  {
+    "doy": 81,
+    "avgMaxTempC": 30.29,
+    "avgHumidityPercent": 79.55,
+    "sampleCount": 33
+  },
+  {
+    "doy": 82,
+    "avgMaxTempC": 30.45,
+    "avgHumidityPercent": 79.43,
+    "sampleCount": 33
+  },
+  {
+    "doy": 83,
+    "avgMaxTempC": 30.51,
+    "avgHumidityPercent": 79.73,
+    "sampleCount": 33
+  },
+  {
+    "doy": 84,
+    "avgMaxTempC": 30.58,
+    "avgHumidityPercent": 80.01,
+    "sampleCount": 33
+  },
+  {
+    "doy": 85,
+    "avgMaxTempC": 30.75,
+    "avgHumidityPercent": 80.05,
+    "sampleCount": 33
+  },
+  {
+    "doy": 86,
+    "avgMaxTempC": 31.03,
+    "avgHumidityPercent": 79.82,
+    "sampleCount": 33
+  },
+  {
+    "doy": 87,
+    "avgMaxTempC": 31.34,
+    "avgHumidityPercent": 79.65,
+    "sampleCount": 33
+  },
+  {
+    "doy": 88,
+    "avgMaxTempC": 31.59,
+    "avgHumidityPercent": 79.29,
+    "sampleCount": 33
+  },
+  {
+    "doy": 89,
+    "avgMaxTempC": 31.81,
+    "avgHumidityPercent": 78.68,
+    "sampleCount": 33
+  },
+  {
+    "doy": 90,
+    "avgMaxTempC": 31.94,
+    "avgHumidityPercent": 78.33,
+    "sampleCount": 33
+  },
+  {
+    "doy": 91,
+    "avgMaxTempC": 32.03,
+    "avgHumidityPercent": 78.27,
+    "sampleCount": 33
+  },
+  {
+    "doy": 92,
+    "avgMaxTempC": 32.16,
+    "avgHumidityPercent": 77.81,
+    "sampleCount": 33
+  },
+  {
+    "doy": 93,
+    "avgMaxTempC": 32.31,
+    "avgHumidityPercent": 77.25,
+    "sampleCount": 33
+  },
+  {
+    "doy": 94,
+    "avgMaxTempC": 32.57,
+    "avgHumidityPercent": 76.37,
+    "sampleCount": 33
+  },
+  {
+    "doy": 95,
+    "avgMaxTempC": 32.91,
+    "avgHumidityPercent": 75.38,
+    "sampleCount": 33
+  },
+  {
+    "doy": 96,
+    "avgMaxTempC": 33.11,
+    "avgHumidityPercent": 74.51,
+    "sampleCount": 33
+  },
+  {
+    "doy": 97,
+    "avgMaxTempC": 33.23,
+    "avgHumidityPercent": 74.01,
+    "sampleCount": 33
+  },
+  {
+    "doy": 98,
+    "avgMaxTempC": 33.36,
+    "avgHumidityPercent": 73.67,
+    "sampleCount": 33
+  },
+  {
+    "doy": 99,
+    "avgMaxTempC": 33.5,
+    "avgHumidityPercent": 73.54,
+    "sampleCount": 33
+  },
+  {
+    "doy": 100,
+    "avgMaxTempC": 33.62,
+    "avgHumidityPercent": 73.31,
+    "sampleCount": 33
+  },
+  {
+    "doy": 101,
+    "avgMaxTempC": 33.75,
+    "avgHumidityPercent": 72.69,
+    "sampleCount": 33
+  },
+  {
+    "doy": 102,
+    "avgMaxTempC": 33.95,
+    "avgHumidityPercent": 71.9,
+    "sampleCount": 33
+  },
+  {
+    "doy": 103,
+    "avgMaxTempC": 34.1,
+    "avgHumidityPercent": 71.36,
+    "sampleCount": 33
+  },
+  {
+    "doy": 104,
+    "avgMaxTempC": 34.32,
+    "avgHumidityPercent": 70.69,
+    "sampleCount": 33
+  },
+  {
+    "doy": 105,
+    "avgMaxTempC": 34.4,
+    "avgHumidityPercent": 70.35,
+    "sampleCount": 33
+  },
+  {
+    "doy": 106,
+    "avgMaxTempC": 34.32,
+    "avgHumidityPercent": 70.39,
+    "sampleCount": 33
+  },
+  {
+    "doy": 107,
+    "avgMaxTempC": 34.4,
+    "avgHumidityPercent": 70.18,
+    "sampleCount": 33
+  },
+  {
+    "doy": 108,
+    "avgMaxTempC": 34.57,
+    "avgHumidityPercent": 69.88,
+    "sampleCount": 33
+  },
+  {
+    "doy": 109,
+    "avgMaxTempC": 34.68,
+    "avgHumidityPercent": 69.51,
+    "sampleCount": 33
+  },
+  {
+    "doy": 110,
+    "avgMaxTempC": 34.77,
+    "avgHumidityPercent": 69.28,
+    "sampleCount": 33
+  },
+  {
+    "doy": 111,
+    "avgMaxTempC": 34.84,
+    "avgHumidityPercent": 69.19,
+    "sampleCount": 33
+  },
+  {
+    "doy": 112,
+    "avgMaxTempC": 34.84,
+    "avgHumidityPercent": 69.36,
+    "sampleCount": 33
+  },
+  {
+    "doy": 113,
+    "avgMaxTempC": 34.85,
+    "avgHumidityPercent": 69.83,
+    "sampleCount": 33
+  },
+  {
+    "doy": 114,
+    "avgMaxTempC": 34.72,
+    "avgHumidityPercent": 70.18,
+    "sampleCount": 33
+  },
+  {
+    "doy": 115,
+    "avgMaxTempC": 34.69,
+    "avgHumidityPercent": 70.46,
+    "sampleCount": 33
+  },
+  {
+    "doy": 116,
+    "avgMaxTempC": 34.76,
+    "avgHumidityPercent": 70.52,
+    "sampleCount": 33
+  },
+  {
+    "doy": 117,
+    "avgMaxTempC": 34.86,
+    "avgHumidityPercent": 70.47,
+    "sampleCount": 33
+  },
+  {
+    "doy": 118,
+    "avgMaxTempC": 34.83,
+    "avgHumidityPercent": 70.77,
+    "sampleCount": 33
+  },
+  {
+    "doy": 119,
+    "avgMaxTempC": 34.59,
+    "avgHumidityPercent": 71.32,
+    "sampleCount": 33
+  },
+  {
+    "doy": 120,
+    "avgMaxTempC": 34.42,
+    "avgHumidityPercent": 71.9,
+    "sampleCount": 33
+  },
+  {
+    "doy": 121,
+    "avgMaxTempC": 34.42,
+    "avgHumidityPercent": 72.21,
+    "sampleCount": 33
+  },
+  {
+    "doy": 122,
+    "avgMaxTempC": 34.32,
+    "avgHumidityPercent": 72.78,
+    "sampleCount": 33
+  },
+  {
+    "doy": 123,
+    "avgMaxTempC": 34.19,
+    "avgHumidityPercent": 73.23,
+    "sampleCount": 33
+  },
+  {
+    "doy": 124,
+    "avgMaxTempC": 34.14,
+    "avgHumidityPercent": 73.32,
+    "sampleCount": 33
+  },
+  {
+    "doy": 125,
+    "avgMaxTempC": 34.21,
+    "avgHumidityPercent": 73.29,
+    "sampleCount": 33
+  },
+  {
+    "doy": 126,
+    "avgMaxTempC": 34.15,
+    "avgHumidityPercent": 73.47,
+    "sampleCount": 33
+  },
+  {
+    "doy": 127,
+    "avgMaxTempC": 34.29,
+    "avgHumidityPercent": 73.07,
+    "sampleCount": 33
+  },
+  {
+    "doy": 128,
+    "avgMaxTempC": 34.3,
+    "avgHumidityPercent": 73.06,
+    "sampleCount": 33
+  },
+  {
+    "doy": 129,
+    "avgMaxTempC": 34.36,
+    "avgHumidityPercent": 73.22,
+    "sampleCount": 33
+  },
+  {
+    "doy": 130,
+    "avgMaxTempC": 34.49,
+    "avgHumidityPercent": 73.23,
+    "sampleCount": 33
+  },
+  {
+    "doy": 131,
+    "avgMaxTempC": 34.54,
+    "avgHumidityPercent": 73.27,
+    "sampleCount": 33
+  },
+  {
+    "doy": 132,
+    "avgMaxTempC": 34.49,
+    "avgHumidityPercent": 73.35,
+    "sampleCount": 33
+  },
+  {
+    "doy": 133,
+    "avgMaxTempC": 34.48,
+    "avgHumidityPercent": 73.52,
+    "sampleCount": 33
+  },
+  {
+    "doy": 134,
+    "avgMaxTempC": 34.49,
+    "avgHumidityPercent": 73.69,
+    "sampleCount": 33
+  },
+  {
+    "doy": 135,
+    "avgMaxTempC": 34.52,
+    "avgHumidityPercent": 73.68,
+    "sampleCount": 33
+  },
+  {
+    "doy": 136,
+    "avgMaxTempC": 34.51,
+    "avgHumidityPercent": 73.82,
+    "sampleCount": 33
+  },
+  {
+    "doy": 137,
+    "avgMaxTempC": 34.53,
+    "avgHumidityPercent": 74.04,
+    "sampleCount": 33
+  },
+  {
+    "doy": 138,
+    "avgMaxTempC": 34.4,
+    "avgHumidityPercent": 74.52,
+    "sampleCount": 33
+  },
+  {
+    "doy": 139,
+    "avgMaxTempC": 34.43,
+    "avgHumidityPercent": 74.6,
+    "sampleCount": 33
+  },
+  {
+    "doy": 140,
+    "avgMaxTempC": 34.39,
+    "avgHumidityPercent": 74.64,
+    "sampleCount": 33
+  },
+  {
+    "doy": 141,
+    "avgMaxTempC": 34.41,
+    "avgHumidityPercent": 74.7,
+    "sampleCount": 33
+  },
+  {
+    "doy": 142,
+    "avgMaxTempC": 34.31,
+    "avgHumidityPercent": 75.04,
+    "sampleCount": 33
+  },
+  {
+    "doy": 143,
+    "avgMaxTempC": 34.18,
+    "avgHumidityPercent": 75.4,
+    "sampleCount": 33
+  },
+  {
+    "doy": 144,
+    "avgMaxTempC": 34.16,
+    "avgHumidityPercent": 75.41,
+    "sampleCount": 33
+  },
+  {
+    "doy": 145,
+    "avgMaxTempC": 34.05,
+    "avgHumidityPercent": 75.89,
+    "sampleCount": 33
+  },
+  {
+    "doy": 146,
+    "avgMaxTempC": 33.82,
+    "avgHumidityPercent": 76.34,
+    "sampleCount": 33
+  },
+  {
+    "doy": 147,
+    "avgMaxTempC": 33.63,
+    "avgHumidityPercent": 77.02,
+    "sampleCount": 33
+  },
+  {
+    "doy": 148,
+    "avgMaxTempC": 33.29,
+    "avgHumidityPercent": 77.98,
+    "sampleCount": 33
+  },
+  {
+    "doy": 149,
+    "avgMaxTempC": 33.13,
+    "avgHumidityPercent": 78.65,
+    "sampleCount": 33
+  },
+  {
+    "doy": 150,
+    "avgMaxTempC": 32.76,
+    "avgHumidityPercent": 79.7,
+    "sampleCount": 33
+  },
+  {
+    "doy": 151,
+    "avgMaxTempC": 32.54,
+    "avgHumidityPercent": 80.25,
+    "sampleCount": 33
+  },
+  {
+    "doy": 152,
+    "avgMaxTempC": 32.28,
+    "avgHumidityPercent": 80.56,
+    "sampleCount": 33
+  },
+  {
+    "doy": 153,
+    "avgMaxTempC": 32.24,
+    "avgHumidityPercent": 80.5,
+    "sampleCount": 33
+  },
+  {
+    "doy": 154,
+    "avgMaxTempC": 31.96,
+    "avgHumidityPercent": 81.03,
+    "sampleCount": 33
+  },
+  {
+    "doy": 155,
+    "avgMaxTempC": 31.75,
+    "avgHumidityPercent": 81.45,
+    "sampleCount": 33
+  },
+  {
+    "doy": 156,
+    "avgMaxTempC": 31.74,
+    "avgHumidityPercent": 81.37,
+    "sampleCount": 33
+  },
+  {
+    "doy": 157,
+    "avgMaxTempC": 31.76,
+    "avgHumidityPercent": 81.55,
+    "sampleCount": 33
+  },
+  {
+    "doy": 158,
+    "avgMaxTempC": 31.89,
+    "avgHumidityPercent": 81.2,
+    "sampleCount": 33
+  },
+  {
+    "doy": 159,
+    "avgMaxTempC": 32.08,
+    "avgHumidityPercent": 80.5,
+    "sampleCount": 33
+  },
+  {
+    "doy": 160,
+    "avgMaxTempC": 31.98,
+    "avgHumidityPercent": 80.48,
+    "sampleCount": 33
+  },
+  {
+    "doy": 161,
+    "avgMaxTempC": 32.11,
+    "avgHumidityPercent": 79.93,
+    "sampleCount": 33
+  },
+  {
+    "doy": 162,
+    "avgMaxTempC": 32.16,
+    "avgHumidityPercent": 79.71,
+    "sampleCount": 33
+  },
+  {
+    "doy": 163,
+    "avgMaxTempC": 32.14,
+    "avgHumidityPercent": 80.05,
+    "sampleCount": 33
+  },
+  {
+    "doy": 164,
+    "avgMaxTempC": 31.99,
+    "avgHumidityPercent": 80.51,
+    "sampleCount": 33
+  },
+  {
+    "doy": 165,
+    "avgMaxTempC": 32.06,
+    "avgHumidityPercent": 80.34,
+    "sampleCount": 33
+  },
+  {
+    "doy": 166,
+    "avgMaxTempC": 32.07,
+    "avgHumidityPercent": 80.32,
+    "sampleCount": 33
+  },
+  {
+    "doy": 167,
+    "avgMaxTempC": 32.04,
+    "avgHumidityPercent": 80.35,
+    "sampleCount": 33
+  },
+  {
+    "doy": 168,
+    "avgMaxTempC": 31.95,
+    "avgHumidityPercent": 80.31,
+    "sampleCount": 33
+  },
+  {
+    "doy": 169,
+    "avgMaxTempC": 31.69,
+    "avgHumidityPercent": 80.71,
+    "sampleCount": 33
+  },
+  {
+    "doy": 170,
+    "avgMaxTempC": 31.52,
+    "avgHumidityPercent": 80.93,
+    "sampleCount": 33
+  },
+  {
+    "doy": 171,
+    "avgMaxTempC": 31.43,
+    "avgHumidityPercent": 81.19,
+    "sampleCount": 33
+  },
+  {
+    "doy": 172,
+    "avgMaxTempC": 31.22,
+    "avgHumidityPercent": 81.91,
+    "sampleCount": 33
+  },
+  {
+    "doy": 173,
+    "avgMaxTempC": 31.01,
+    "avgHumidityPercent": 82.63,
+    "sampleCount": 33
+  },
+  {
+    "doy": 174,
+    "avgMaxTempC": 30.92,
+    "avgHumidityPercent": 82.82,
+    "sampleCount": 33
+  },
+  {
+    "doy": 175,
+    "avgMaxTempC": 30.91,
+    "avgHumidityPercent": 82.82,
+    "sampleCount": 33
+  },
+  {
+    "doy": 176,
+    "avgMaxTempC": 30.85,
+    "avgHumidityPercent": 83.05,
+    "sampleCount": 33
+  },
+  {
+    "doy": 177,
+    "avgMaxTempC": 30.75,
+    "avgHumidityPercent": 83.19,
+    "sampleCount": 33
+  },
+  {
+    "doy": 178,
+    "avgMaxTempC": 30.67,
+    "avgHumidityPercent": 83.24,
+    "sampleCount": 33
+  },
+  {
+    "doy": 179,
+    "avgMaxTempC": 30.54,
+    "avgHumidityPercent": 83.79,
+    "sampleCount": 33
+  },
+  {
+    "doy": 180,
+    "avgMaxTempC": 30.56,
+    "avgHumidityPercent": 83.97,
+    "sampleCount": 33
+  },
+  {
+    "doy": 181,
+    "avgMaxTempC": 30.48,
+    "avgHumidityPercent": 84.5,
+    "sampleCount": 33
+  },
+  {
+    "doy": 182,
+    "avgMaxTempC": 30.48,
+    "avgHumidityPercent": 84.56,
+    "sampleCount": 33
+  },
+  {
+    "doy": 183,
+    "avgMaxTempC": 30.58,
+    "avgHumidityPercent": 84.27,
+    "sampleCount": 33
+  },
+  {
+    "doy": 184,
+    "avgMaxTempC": 30.63,
+    "avgHumidityPercent": 84.28,
+    "sampleCount": 33
+  },
+  {
+    "doy": 185,
+    "avgMaxTempC": 30.57,
+    "avgHumidityPercent": 84.64,
+    "sampleCount": 33
+  },
+  {
+    "doy": 186,
+    "avgMaxTempC": 30.54,
+    "avgHumidityPercent": 84.81,
+    "sampleCount": 33
+  },
+  {
+    "doy": 187,
+    "avgMaxTempC": 30.51,
+    "avgHumidityPercent": 85.03,
+    "sampleCount": 33
+  },
+  {
+    "doy": 188,
+    "avgMaxTempC": 30.45,
+    "avgHumidityPercent": 85.33,
+    "sampleCount": 33
+  },
+  {
+    "doy": 189,
+    "avgMaxTempC": 30.38,
+    "avgHumidityPercent": 85.56,
+    "sampleCount": 33
+  },
+  {
+    "doy": 190,
+    "avgMaxTempC": 30.45,
+    "avgHumidityPercent": 85.37,
+    "sampleCount": 33
+  },
+  {
+    "doy": 191,
+    "avgMaxTempC": 30.43,
+    "avgHumidityPercent": 85.4,
+    "sampleCount": 33
+  },
+  {
+    "doy": 192,
+    "avgMaxTempC": 30.45,
+    "avgHumidityPercent": 85.34,
+    "sampleCount": 33
+  },
+  {
+    "doy": 193,
+    "avgMaxTempC": 30.37,
+    "avgHumidityPercent": 85.66,
+    "sampleCount": 33
+  },
+  {
+    "doy": 194,
+    "avgMaxTempC": 30.26,
+    "avgHumidityPercent": 85.99,
+    "sampleCount": 33
+  },
+  {
+    "doy": 195,
+    "avgMaxTempC": 30.18,
+    "avgHumidityPercent": 86.18,
+    "sampleCount": 33
+  },
+  {
+    "doy": 196,
+    "avgMaxTempC": 30.25,
+    "avgHumidityPercent": 85.98,
+    "sampleCount": 33
+  },
+  {
+    "doy": 197,
+    "avgMaxTempC": 30.34,
+    "avgHumidityPercent": 85.82,
+    "sampleCount": 33
+  },
+  {
+    "doy": 198,
+    "avgMaxTempC": 30.39,
+    "avgHumidityPercent": 85.65,
+    "sampleCount": 33
+  },
+  {
+    "doy": 199,
+    "avgMaxTempC": 30.37,
+    "avgHumidityPercent": 85.75,
+    "sampleCount": 33
+  },
+  {
+    "doy": 200,
+    "avgMaxTempC": 30.14,
+    "avgHumidityPercent": 86.53,
+    "sampleCount": 33
+  },
+  {
+    "doy": 201,
+    "avgMaxTempC": 29.97,
+    "avgHumidityPercent": 86.89,
+    "sampleCount": 33
+  },
+  {
+    "doy": 202,
+    "avgMaxTempC": 29.81,
+    "avgHumidityPercent": 87.23,
+    "sampleCount": 33
+  },
+  {
+    "doy": 203,
+    "avgMaxTempC": 29.75,
+    "avgHumidityPercent": 87.22,
+    "sampleCount": 33
+  },
+  {
+    "doy": 204,
+    "avgMaxTempC": 29.66,
+    "avgHumidityPercent": 87.23,
+    "sampleCount": 33
+  },
+  {
+    "doy": 205,
+    "avgMaxTempC": 29.52,
+    "avgHumidityPercent": 87.45,
+    "sampleCount": 33
+  },
+  {
+    "doy": 206,
+    "avgMaxTempC": 29.58,
+    "avgHumidityPercent": 86.96,
+    "sampleCount": 33
+  },
+  {
+    "doy": 207,
+    "avgMaxTempC": 29.57,
+    "avgHumidityPercent": 86.43,
+    "sampleCount": 33
+  },
+  {
+    "doy": 208,
+    "avgMaxTempC": 29.59,
+    "avgHumidityPercent": 86.41,
+    "sampleCount": 33
+  },
+  {
+    "doy": 209,
+    "avgMaxTempC": 29.57,
+    "avgHumidityPercent": 86.53,
+    "sampleCount": 33
+  },
+  {
+    "doy": 210,
+    "avgMaxTempC": 29.67,
+    "avgHumidityPercent": 86.24,
+    "sampleCount": 33
+  },
+  {
+    "doy": 211,
+    "avgMaxTempC": 30.0,
+    "avgHumidityPercent": 85.22,
+    "sampleCount": 33
+  },
+  {
+    "doy": 212,
+    "avgMaxTempC": 30.15,
+    "avgHumidityPercent": 84.8,
+    "sampleCount": 33
+  },
+  {
+    "doy": 213,
+    "avgMaxTempC": 30.07,
+    "avgHumidityPercent": 84.89,
+    "sampleCount": 33
+  },
+  {
+    "doy": 214,
+    "avgMaxTempC": 30.0,
+    "avgHumidityPercent": 85.19,
+    "sampleCount": 33
+  },
+  {
+    "doy": 215,
+    "avgMaxTempC": 30.01,
+    "avgHumidityPercent": 85.36,
+    "sampleCount": 33
+  },
+  {
+    "doy": 216,
+    "avgMaxTempC": 30.06,
+    "avgHumidityPercent": 85.27,
+    "sampleCount": 33
+  },
+  {
+    "doy": 217,
+    "avgMaxTempC": 30.0,
+    "avgHumidityPercent": 85.58,
+    "sampleCount": 33
+  },
+  {
+    "doy": 218,
+    "avgMaxTempC": 29.91,
+    "avgHumidityPercent": 86.31,
+    "sampleCount": 33
+  },
+  {
+    "doy": 219,
+    "avgMaxTempC": 29.83,
+    "avgHumidityPercent": 86.54,
+    "sampleCount": 33
+  },
+  {
+    "doy": 220,
+    "avgMaxTempC": 29.78,
+    "avgHumidityPercent": 86.62,
+    "sampleCount": 33
+  },
+  {
+    "doy": 221,
+    "avgMaxTempC": 29.68,
+    "avgHumidityPercent": 86.82,
+    "sampleCount": 33
+  },
+  {
+    "doy": 222,
+    "avgMaxTempC": 29.46,
+    "avgHumidityPercent": 87.5,
+    "sampleCount": 33
+  },
+  {
+    "doy": 223,
+    "avgMaxTempC": 29.28,
+    "avgHumidityPercent": 88.08,
+    "sampleCount": 33
+  },
+  {
+    "doy": 224,
+    "avgMaxTempC": 29.4,
+    "avgHumidityPercent": 87.96,
+    "sampleCount": 33
+  },
+  {
+    "doy": 225,
+    "avgMaxTempC": 29.52,
+    "avgHumidityPercent": 87.59,
+    "sampleCount": 33
+  },
+  {
+    "doy": 226,
+    "avgMaxTempC": 29.59,
+    "avgHumidityPercent": 87.23,
+    "sampleCount": 33
+  },
+  {
+    "doy": 227,
+    "avgMaxTempC": 29.56,
+    "avgHumidityPercent": 87.43,
+    "sampleCount": 33
+  },
+  {
+    "doy": 228,
+    "avgMaxTempC": 29.67,
+    "avgHumidityPercent": 87.25,
+    "sampleCount": 33
+  },
+  {
+    "doy": 229,
+    "avgMaxTempC": 29.64,
+    "avgHumidityPercent": 87.31,
+    "sampleCount": 33
+  },
+  {
+    "doy": 230,
+    "avgMaxTempC": 29.52,
+    "avgHumidityPercent": 87.34,
+    "sampleCount": 33
+  },
+  {
+    "doy": 231,
+    "avgMaxTempC": 29.55,
+    "avgHumidityPercent": 86.97,
+    "sampleCount": 33
+  },
+  {
+    "doy": 232,
+    "avgMaxTempC": 29.63,
+    "avgHumidityPercent": 86.62,
+    "sampleCount": 33
+  },
+  {
+    "doy": 233,
+    "avgMaxTempC": 29.65,
+    "avgHumidityPercent": 86.45,
+    "sampleCount": 33
+  },
+  {
+    "doy": 234,
+    "avgMaxTempC": 29.77,
+    "avgHumidityPercent": 86.18,
+    "sampleCount": 33
+  },
+  {
+    "doy": 235,
+    "avgMaxTempC": 29.7,
+    "avgHumidityPercent": 86.42,
+    "sampleCount": 33
+  },
+  {
+    "doy": 236,
+    "avgMaxTempC": 29.45,
+    "avgHumidityPercent": 87.18,
+    "sampleCount": 33
+  },
+  {
+    "doy": 237,
+    "avgMaxTempC": 29.34,
+    "avgHumidityPercent": 87.62,
+    "sampleCount": 33
+  },
+  {
+    "doy": 238,
+    "avgMaxTempC": 29.42,
+    "avgHumidityPercent": 87.53,
+    "sampleCount": 33
+  },
+  {
+    "doy": 239,
+    "avgMaxTempC": 29.31,
+    "avgHumidityPercent": 87.88,
+    "sampleCount": 33
+  },
+  {
+    "doy": 240,
+    "avgMaxTempC": 29.34,
+    "avgHumidityPercent": 87.77,
+    "sampleCount": 33
+  },
+  {
+    "doy": 241,
+    "avgMaxTempC": 29.28,
+    "avgHumidityPercent": 88.13,
+    "sampleCount": 33
+  },
+  {
+    "doy": 242,
+    "avgMaxTempC": 29.18,
+    "avgHumidityPercent": 88.83,
+    "sampleCount": 33
+  },
+  {
+    "doy": 243,
+    "avgMaxTempC": 28.94,
+    "avgHumidityPercent": 89.68,
+    "sampleCount": 33
+  },
+  {
+    "doy": 244,
+    "avgMaxTempC": 28.87,
+    "avgHumidityPercent": 89.86,
+    "sampleCount": 33
+  },
+  {
+    "doy": 245,
+    "avgMaxTempC": 28.77,
+    "avgHumidityPercent": 90.07,
+    "sampleCount": 33
+  },
+  {
+    "doy": 246,
+    "avgMaxTempC": 28.81,
+    "avgHumidityPercent": 89.71,
+    "sampleCount": 33
+  },
+  {
+    "doy": 247,
+    "avgMaxTempC": 28.96,
+    "avgHumidityPercent": 89.35,
+    "sampleCount": 33
+  },
+  {
+    "doy": 248,
+    "avgMaxTempC": 28.98,
+    "avgHumidityPercent": 89.2,
+    "sampleCount": 33
+  },
+  {
+    "doy": 249,
+    "avgMaxTempC": 29.0,
+    "avgHumidityPercent": 89.0,
+    "sampleCount": 33
+  },
+  {
+    "doy": 250,
+    "avgMaxTempC": 29.07,
+    "avgHumidityPercent": 88.75,
+    "sampleCount": 33
+  },
+  {
+    "doy": 251,
+    "avgMaxTempC": 29.05,
+    "avgHumidityPercent": 88.89,
+    "sampleCount": 33
+  },
+  {
+    "doy": 252,
+    "avgMaxTempC": 29.13,
+    "avgHumidityPercent": 88.69,
+    "sampleCount": 33
+  },
+  {
+    "doy": 253,
+    "avgMaxTempC": 29.13,
+    "avgHumidityPercent": 88.56,
+    "sampleCount": 33
+  },
+  {
+    "doy": 254,
+    "avgMaxTempC": 29.31,
+    "avgHumidityPercent": 88.22,
+    "sampleCount": 33
+  },
+  {
+    "doy": 255,
+    "avgMaxTempC": 29.38,
+    "avgHumidityPercent": 88.2,
+    "sampleCount": 33
+  },
+  {
+    "doy": 256,
+    "avgMaxTempC": 29.51,
+    "avgHumidityPercent": 87.85,
+    "sampleCount": 33
+  },
+  {
+    "doy": 257,
+    "avgMaxTempC": 29.61,
+    "avgHumidityPercent": 87.82,
+    "sampleCount": 33
+  },
+  {
+    "doy": 258,
+    "avgMaxTempC": 29.63,
+    "avgHumidityPercent": 87.77,
+    "sampleCount": 33
+  },
+  {
+    "doy": 259,
+    "avgMaxTempC": 29.61,
+    "avgHumidityPercent": 87.83,
+    "sampleCount": 33
+  },
+  {
+    "doy": 260,
+    "avgMaxTempC": 29.51,
+    "avgHumidityPercent": 88.08,
+    "sampleCount": 33
+  },
+  {
+    "doy": 261,
+    "avgMaxTempC": 29.39,
+    "avgHumidityPercent": 88.19,
+    "sampleCount": 33
+  },
+  {
+    "doy": 262,
+    "avgMaxTempC": 29.46,
+    "avgHumidityPercent": 87.85,
+    "sampleCount": 33
+  },
+  {
+    "doy": 263,
+    "avgMaxTempC": 29.58,
+    "avgHumidityPercent": 87.37,
+    "sampleCount": 33
+  },
+  {
+    "doy": 264,
+    "avgMaxTempC": 29.71,
+    "avgHumidityPercent": 86.99,
+    "sampleCount": 33
+  },
+  {
+    "doy": 265,
+    "avgMaxTempC": 29.93,
+    "avgHumidityPercent": 86.29,
+    "sampleCount": 33
+  },
+  {
+    "doy": 266,
+    "avgMaxTempC": 30.15,
+    "avgHumidityPercent": 85.63,
+    "sampleCount": 33
+  },
+  {
+    "doy": 267,
+    "avgMaxTempC": 30.19,
+    "avgHumidityPercent": 85.55,
+    "sampleCount": 33
+  },
+  {
+    "doy": 268,
+    "avgMaxTempC": 30.14,
+    "avgHumidityPercent": 85.69,
+    "sampleCount": 33
+  },
+  {
+    "doy": 269,
+    "avgMaxTempC": 30.1,
+    "avgHumidityPercent": 85.68,
+    "sampleCount": 33
+  },
+  {
+    "doy": 270,
+    "avgMaxTempC": 30.19,
+    "avgHumidityPercent": 85.29,
+    "sampleCount": 33
+  },
+  {
+    "doy": 271,
+    "avgMaxTempC": 30.15,
+    "avgHumidityPercent": 85.14,
+    "sampleCount": 33
+  },
+  {
+    "doy": 272,
+    "avgMaxTempC": 30.27,
+    "avgHumidityPercent": 84.8,
+    "sampleCount": 33
+  },
+  {
+    "doy": 273,
+    "avgMaxTempC": 30.26,
+    "avgHumidityPercent": 84.76,
+    "sampleCount": 33
+  },
+  {
+    "doy": 274,
+    "avgMaxTempC": 30.21,
+    "avgHumidityPercent": 84.9,
+    "sampleCount": 33
+  },
+  {
+    "doy": 275,
+    "avgMaxTempC": 30.1,
+    "avgHumidityPercent": 85.11,
+    "sampleCount": 33
+  },
+  {
+    "doy": 276,
+    "avgMaxTempC": 29.75,
+    "avgHumidityPercent": 85.86,
+    "sampleCount": 33
+  },
+  {
+    "doy": 277,
+    "avgMaxTempC": 29.55,
+    "avgHumidityPercent": 86.2,
+    "sampleCount": 33
+  },
+  {
+    "doy": 278,
+    "avgMaxTempC": 29.51,
+    "avgHumidityPercent": 86.06,
+    "sampleCount": 33
+  },
+  {
+    "doy": 279,
+    "avgMaxTempC": 29.63,
+    "avgHumidityPercent": 85.81,
+    "sampleCount": 33
+  },
+  {
+    "doy": 280,
+    "avgMaxTempC": 29.67,
+    "avgHumidityPercent": 85.76,
+    "sampleCount": 33
+  },
+  {
+    "doy": 281,
+    "avgMaxTempC": 29.55,
+    "avgHumidityPercent": 86.28,
+    "sampleCount": 33
+  },
+  {
+    "doy": 282,
+    "avgMaxTempC": 29.6,
+    "avgHumidityPercent": 86.49,
+    "sampleCount": 33
+  },
+  {
+    "doy": 283,
+    "avgMaxTempC": 29.45,
+    "avgHumidityPercent": 87.09,
+    "sampleCount": 33
+  },
+  {
+    "doy": 284,
+    "avgMaxTempC": 29.37,
+    "avgHumidityPercent": 87.49,
+    "sampleCount": 33
+  },
+  {
+    "doy": 285,
+    "avgMaxTempC": 29.29,
+    "avgHumidityPercent": 87.79,
+    "sampleCount": 33
+  },
+  {
+    "doy": 286,
+    "avgMaxTempC": 29.32,
+    "avgHumidityPercent": 87.73,
+    "sampleCount": 33
+  },
+  {
+    "doy": 287,
+    "avgMaxTempC": 29.4,
+    "avgHumidityPercent": 87.78,
+    "sampleCount": 33
+  },
+  {
+    "doy": 288,
+    "avgMaxTempC": 29.46,
+    "avgHumidityPercent": 87.92,
+    "sampleCount": 33
+  },
+  {
+    "doy": 289,
+    "avgMaxTempC": 29.43,
+    "avgHumidityPercent": 88.34,
+    "sampleCount": 33
+  },
+  {
+    "doy": 290,
+    "avgMaxTempC": 29.36,
+    "avgHumidityPercent": 88.54,
+    "sampleCount": 33
+  },
+  {
+    "doy": 291,
+    "avgMaxTempC": 29.36,
+    "avgHumidityPercent": 88.51,
+    "sampleCount": 33
+  },
+  {
+    "doy": 292,
+    "avgMaxTempC": 29.3,
+    "avgHumidityPercent": 88.6,
+    "sampleCount": 33
+  },
+  {
+    "doy": 293,
+    "avgMaxTempC": 29.33,
+    "avgHumidityPercent": 88.39,
+    "sampleCount": 33
+  },
+  {
+    "doy": 294,
+    "avgMaxTempC": 29.33,
+    "avgHumidityPercent": 88.31,
+    "sampleCount": 33
+  },
+  {
+    "doy": 295,
+    "avgMaxTempC": 29.34,
+    "avgHumidityPercent": 88.24,
+    "sampleCount": 33
+  },
+  {
+    "doy": 296,
+    "avgMaxTempC": 29.27,
+    "avgHumidityPercent": 88.24,
+    "sampleCount": 33
+  },
+  {
+    "doy": 297,
+    "avgMaxTempC": 29.19,
+    "avgHumidityPercent": 88.33,
+    "sampleCount": 33
+  },
+  {
+    "doy": 298,
+    "avgMaxTempC": 29.1,
+    "avgHumidityPercent": 88.38,
+    "sampleCount": 33
+  },
+  {
+    "doy": 299,
+    "avgMaxTempC": 28.98,
+    "avgHumidityPercent": 88.54,
+    "sampleCount": 33
+  },
+  {
+    "doy": 300,
+    "avgMaxTempC": 28.84,
+    "avgHumidityPercent": 88.87,
+    "sampleCount": 33
+  },
+  {
+    "doy": 301,
+    "avgMaxTempC": 28.78,
+    "avgHumidityPercent": 89.07,
+    "sampleCount": 33
+  },
+  {
+    "doy": 302,
+    "avgMaxTempC": 28.7,
+    "avgHumidityPercent": 89.39,
+    "sampleCount": 32
+  },
+  {
+    "doy": 303,
+    "avgMaxTempC": 28.76,
+    "avgHumidityPercent": 89.42,
+    "sampleCount": 31
+  },
+  {
+    "doy": 304,
+    "avgMaxTempC": 28.67,
+    "avgHumidityPercent": 89.77,
+    "sampleCount": 30
+  },
+  {
+    "doy": 305,
+    "avgMaxTempC": 28.74,
+    "avgHumidityPercent": 89.77,
+    "sampleCount": 29
+  },
+  {
+    "doy": 306,
+    "avgMaxTempC": 28.86,
+    "avgHumidityPercent": 89.49,
+    "sampleCount": 28
+  },
+  {
+    "doy": 307,
+    "avgMaxTempC": 29.01,
+    "avgHumidityPercent": 89.18,
+    "sampleCount": 27
+  },
+  {
+    "doy": 308,
+    "avgMaxTempC": 28.96,
+    "avgHumidityPercent": 89.34,
+    "sampleCount": 26
+  },
+  {
+    "doy": 309,
+    "avgMaxTempC": 29.11,
+    "avgHumidityPercent": 89.25,
+    "sampleCount": 25
+  },
+  {
+    "doy": 310,
+    "avgMaxTempC": 29.2,
+    "avgHumidityPercent": 89.11,
+    "sampleCount": 24
+  },
+  {
+    "doy": 311,
+    "avgMaxTempC": 29.32,
+    "avgHumidityPercent": 88.82,
+    "sampleCount": 23
+  },
+  {
+    "doy": 312,
+    "avgMaxTempC": 29.49,
+    "avgHumidityPercent": 88.05,
+    "sampleCount": 22
+  },
+  {
+    "doy": 313,
+    "avgMaxTempC": 29.59,
+    "avgHumidityPercent": 87.5,
+    "sampleCount": 22
+  },
+  {
+    "doy": 314,
+    "avgMaxTempC": 29.62,
+    "avgHumidityPercent": 87.3,
+    "sampleCount": 22
+  },
+  {
+    "doy": 315,
+    "avgMaxTempC": 29.78,
+    "avgHumidityPercent": 86.86,
+    "sampleCount": 22
+  },
+  {
+    "doy": 316,
+    "avgMaxTempC": 29.75,
+    "avgHumidityPercent": 87.03,
+    "sampleCount": 22
+  },
+  {
+    "doy": 317,
+    "avgMaxTempC": 29.39,
+    "avgHumidityPercent": 87.88,
+    "sampleCount": 22
+  },
+  {
+    "doy": 318,
+    "avgMaxTempC": 29.26,
+    "avgHumidityPercent": 88.5,
+    "sampleCount": 22
+  },
+  {
+    "doy": 319,
+    "avgMaxTempC": 29.36,
+    "avgHumidityPercent": 88.48,
+    "sampleCount": 22
+  },
+  {
+    "doy": 320,
+    "avgMaxTempC": 29.29,
+    "avgHumidityPercent": 88.52,
+    "sampleCount": 22
+  },
+  {
+    "doy": 321,
+    "avgMaxTempC": 29.25,
+    "avgHumidityPercent": 88.43,
+    "sampleCount": 22
+  },
+  {
+    "doy": 322,
+    "avgMaxTempC": 29.22,
+    "avgHumidityPercent": 88.28,
+    "sampleCount": 22
+  },
+  {
+    "doy": 323,
+    "avgMaxTempC": 29.01,
+    "avgHumidityPercent": 88.97,
+    "sampleCount": 22
+  },
+  {
+    "doy": 324,
+    "avgMaxTempC": 28.83,
+    "avgHumidityPercent": 89.49,
+    "sampleCount": 22
+  },
+  {
+    "doy": 325,
+    "avgMaxTempC": 28.78,
+    "avgHumidityPercent": 89.72,
+    "sampleCount": 22
+  },
+  {
+    "doy": 326,
+    "avgMaxTempC": 28.69,
+    "avgHumidityPercent": 89.97,
+    "sampleCount": 22
+  },
+  {
+    "doy": 327,
+    "avgMaxTempC": 28.63,
+    "avgHumidityPercent": 90.0,
+    "sampleCount": 22
+  },
+  {
+    "doy": 328,
+    "avgMaxTempC": 28.79,
+    "avgHumidityPercent": 89.68,
+    "sampleCount": 22
+  },
+  {
+    "doy": 329,
+    "avgMaxTempC": 28.77,
+    "avgHumidityPercent": 89.58,
+    "sampleCount": 22
+  },
+  {
+    "doy": 330,
+    "avgMaxTempC": 28.77,
+    "avgHumidityPercent": 89.38,
+    "sampleCount": 22
+  },
+  {
+    "doy": 331,
+    "avgMaxTempC": 28.75,
+    "avgHumidityPercent": 89.38,
+    "sampleCount": 22
+  },
+  {
+    "doy": 332,
+    "avgMaxTempC": 28.72,
+    "avgHumidityPercent": 89.69,
+    "sampleCount": 22
+  },
+  {
+    "doy": 333,
+    "avgMaxTempC": 28.59,
+    "avgHumidityPercent": 89.86,
+    "sampleCount": 22
+  },
+  {
+    "doy": 334,
+    "avgMaxTempC": 28.54,
+    "avgHumidityPercent": 89.68,
+    "sampleCount": 22
+  },
+  {
+    "doy": 335,
+    "avgMaxTempC": 28.57,
+    "avgHumidityPercent": 89.37,
+    "sampleCount": 22
+  },
+  {
+    "doy": 336,
+    "avgMaxTempC": 28.49,
+    "avgHumidityPercent": 89.16,
+    "sampleCount": 22
+  },
+  {
+    "doy": 337,
+    "avgMaxTempC": 28.44,
+    "avgHumidityPercent": 89.4,
+    "sampleCount": 22
+  },
+  {
+    "doy": 338,
+    "avgMaxTempC": 28.33,
+    "avgHumidityPercent": 89.78,
+    "sampleCount": 22
+  },
+  {
+    "doy": 339,
+    "avgMaxTempC": 28.19,
+    "avgHumidityPercent": 90.05,
+    "sampleCount": 22
+  },
+  {
+    "doy": 340,
+    "avgMaxTempC": 28.03,
+    "avgHumidityPercent": 90.45,
+    "sampleCount": 22
+  },
+  {
+    "doy": 341,
+    "avgMaxTempC": 27.9,
+    "avgHumidityPercent": 90.85,
+    "sampleCount": 22
+  },
+  {
+    "doy": 342,
+    "avgMaxTempC": 27.9,
+    "avgHumidityPercent": 90.9,
+    "sampleCount": 22
+  },
+  {
+    "doy": 343,
+    "avgMaxTempC": 27.86,
+    "avgHumidityPercent": 90.74,
+    "sampleCount": 22
+  },
+  {
+    "doy": 344,
+    "avgMaxTempC": 27.91,
+    "avgHumidityPercent": 90.76,
+    "sampleCount": 22
+  },
+  {
+    "doy": 345,
+    "avgMaxTempC": 27.9,
+    "avgHumidityPercent": 90.98,
+    "sampleCount": 22
+  },
+  {
+    "doy": 346,
+    "avgMaxTempC": 27.8,
+    "avgHumidityPercent": 91.36,
+    "sampleCount": 22
+  },
+  {
+    "doy": 347,
+    "avgMaxTempC": 27.77,
+    "avgHumidityPercent": 91.49,
+    "sampleCount": 22
+  },
+  {
+    "doy": 348,
+    "avgMaxTempC": 27.61,
+    "avgHumidityPercent": 91.5,
+    "sampleCount": 22
+  },
+  {
+    "doy": 349,
+    "avgMaxTempC": 27.57,
+    "avgHumidityPercent": 91.17,
+    "sampleCount": 22
+  },
+  {
+    "doy": 350,
+    "avgMaxTempC": 27.53,
+    "avgHumidityPercent": 91.05,
+    "sampleCount": 22
+  },
+  {
+    "doy": 351,
+    "avgMaxTempC": 27.55,
+    "avgHumidityPercent": 90.83,
+    "sampleCount": 22
+  },
+  {
+    "doy": 352,
+    "avgMaxTempC": 27.49,
+    "avgHumidityPercent": 90.71,
+    "sampleCount": 22
+  },
+  {
+    "doy": 353,
+    "avgMaxTempC": 27.4,
+    "avgHumidityPercent": 90.72,
+    "sampleCount": 22
+  },
+  {
+    "doy": 354,
+    "avgMaxTempC": 27.4,
+    "avgHumidityPercent": 90.91,
+    "sampleCount": 22
+  },
+  {
+    "doy": 355,
+    "avgMaxTempC": 27.24,
+    "avgHumidityPercent": 91.11,
+    "sampleCount": 22
+  },
+  {
+    "doy": 356,
+    "avgMaxTempC": 27.28,
+    "avgHumidityPercent": 91.11,
+    "sampleCount": 22
+  },
+  {
+    "doy": 357,
+    "avgMaxTempC": 27.49,
+    "avgHumidityPercent": 90.85,
+    "sampleCount": 22
+  },
+  {
+    "doy": 358,
+    "avgMaxTempC": 27.63,
+    "avgHumidityPercent": 90.68,
+    "sampleCount": 22
+  },
+  {
+    "doy": 359,
+    "avgMaxTempC": 27.74,
+    "avgHumidityPercent": 90.41,
+    "sampleCount": 22
+  },
+  {
+    "doy": 360,
+    "avgMaxTempC": 27.88,
+    "avgHumidityPercent": 90.33,
+    "sampleCount": 22
+  },
+  {
+    "doy": 361,
+    "avgMaxTempC": 28.03,
+    "avgHumidityPercent": 90.22,
+    "sampleCount": 21
+  },
+  {
+    "doy": 362,
+    "avgMaxTempC": 28.14,
+    "avgHumidityPercent": 90.23,
+    "sampleCount": 22
+  },
+  {
+    "doy": 363,
+    "avgMaxTempC": 28.09,
+    "avgHumidityPercent": 90.42,
+    "sampleCount": 23
+  },
+  {
+    "doy": 364,
+    "avgMaxTempC": 28.1,
+    "avgHumidityPercent": 90.19,
+    "sampleCount": 24
+  },
+  {
+    "doy": 365,
+    "avgMaxTempC": 27.93,
+    "avgHumidityPercent": 90.05,
+    "sampleCount": 25
+  },
+  {
+    "doy": 366,
+    "avgMaxTempC": 27.96,
+    "avgHumidityPercent": 89.88,
+    "sampleCount": 26
+  }
+]

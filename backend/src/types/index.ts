@@ -12,7 +12,7 @@ export interface WeatherSnapshot {
 }
 
 export interface WeatherForecastDay {
-	source: 'openweathermap' | 'fallback';
+	source: 'openweathermap' | 'fallback' | 'climate-estimate';
 	location: string;
 	date: string;
 	temperatureC: number;

@@ -92,11 +92,17 @@ export const env = {
 		return (process.env.HEAT_ALERT_SMS_ENABLED ?? 'false').toLowerCase() === 'true';
 	},
 	get aiModelProvider(): 'gemini' | 'python' | 'fallback' {
-		const raw = (process.env.AI_MODEL_PROVIDER ?? 'gemini').toLowerCase();
-		if (raw === 'python' || raw === 'fallback') {
+		// Default is 'python': the locally-trained, climate-data-backed model is
+		// the system's standalone advisory source and should win ties in the
+		// ensemble merge (see aiAnalysis.service.ts: mergeAdvisoryResults).
+		// Gemini still runs alongside it and contributes content when reachable,
+		// but the system must not depend on it being available — see Phase 2a
+		// in backend/docs/dataset/PLAN_climate_data_integration.md.
+		const raw = (process.env.AI_MODEL_PROVIDER ?? 'python').toLowerCase();
+		if (raw === 'gemini' || raw === 'fallback') {
 			return raw;
 		}
-		return 'gemini';
+		return 'python';
 	},
 	get pythonExecutable(): string {
 		const configuredExecutable = process.env.PYTHON_EXECUTABLE?.trim();

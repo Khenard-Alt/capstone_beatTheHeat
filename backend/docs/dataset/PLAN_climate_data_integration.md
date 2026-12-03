@@ -87,44 +87,57 @@ architecture or the production ensemble flow.
 
 **Risk:** low. No architecture change, no new endpoints, no frontend change.
 
-## Phase 2a — Make forecast and advisory standalone, API as fallback
+## Phase 2a — Make forecast and advisory standalone, API as fallback — DONE
 
 This is the phase that actually removes the API dependency. It has two parts
-that mirror each other: forecast (currently 100% OpenWeatherMap) and chatbot
-advisory (currently ensembles local model + Gemini, treating both as equally
-primary).
+that mirror each other: forecast (was 100% OpenWeatherMap) and chatbot
+advisory (ensembles local model + Gemini).
 
-**Forecast:**
-1. Build a small local forecasting routine using the CSV's day-of-year history:
-   for a target date, estimate expected `T2M`/`RH2M`/derived heat index from the
-   historical values on/near that day-of-year across 2024–2026 (a seasonal
-   average or a simple regression over DOY — no need for anything heavier; this
-   is a reanalysis-based seasonal estimate, not a live forecast).
-2. Flip `getForecastOutlook()` so this local estimate is the **primary** path,
-   and the OpenWeather One Call / 5-day endpoints are consulted only to refine
-   or confirm it when reachable (e.g. use the live forecast's numbers when
-   available, but never block on it — the local estimate is always enough to
-   answer with).
-3. Label the response clearly (e.g. `mode: 'local-climate-estimate'` vs
-   `mode: 'live-api-refined'`) so the UI and audit logging can tell which one
-   produced a given answer.
-4. Add a short note in the forecast UI when running on the local-only estimate,
-   similar to how the chatbot fallback already tells the user it's running in a
-   degraded mode.
+**Forecast — done:**
+1. Built `build_climatology.py` (in `backend/components/AIModel/python/`),
+   which precomputes a 366-entry day-of-year table from the CSV — the average
+   daily-max temperature and average humidity for each calendar day, smoothed
+   over a +/-5 day window (the raw data only has 1-3 samples per exact day,
+   the window brings that to 21-33). Output: `backend/src/knowledge/climatology.json`.
+2. Added `backend/src/knowledge/climateClimatology.ts`, a lookup module
+   (`getClimatologyForDate`) over that table.
+3. `getForecastOutlook()` in `weather.service.ts` now has a
+   `buildLocalClimateForecast()` path with **no network call at all**. It's
+   used immediately when `OPENWEATHER_API_KEY` is missing, and as the catch-all
+   when both the One Call and 5-day OpenWeather endpoints fail — previously
+   that failure path would throw. Live data is still tried first and used
+   when reachable (a real forecast beats a historical average), but the
+   feature no longer depends on it.
+4. Responses are labeled with `mode: 'local-climate-estimate'` (new) vs the
+   existing `'onecall-daily'` / `'five-day-forecast'`, and each day carries
+   `source: 'climate-estimate'` so the UI/audit log can tell which one
+   produced a given answer. The old single-day `'current-api-no-key'` mode
+   was removed — the multi-day climate estimate replaces it outright.
+5. *Not done yet (Phase 3 territory):* a UI note when the forecast is running
+   on the local-only estimate. The frontend doesn't currently read `mode` or
+   `source` at all, so today it silently renders estimate days the same as
+   live ones. Worth a small frontend follow-up.
 
-**Chatbot advisory:**
-5. In `aiAnalysis.service.ts`, change the default flow so the local
-   scikit-learn model answers first and Gemini is only consulted to enrich the
-   response (longer explanations, conversational phrasing) when it's reachable
-   — not as an equal partner in the ensemble merge. If Gemini is unreachable,
-   the local-model-only result should already be a complete, usable answer
-   (`generatePythonOnlyAdvisory` already exists and does roughly this — audit
-   whether it's wired in as the actual default, or still only a secondary path).
+**Chatbot advisory — done:**
+6. Found the actual lever: `env.aiModelProvider` (`AI_MODEL_PROVIDER` env var)
+   decides which source wins ties in `mergeAdvisoryResults` when both the
+   local model and Gemini answer. Its **code default was `'gemini'`**,
+   meaning Gemini was dominant. Flipped the default to `'python'` in
+   `backend/src/config/environment.ts`. (The deployed `.env` already had
+   `AI_MODEL_PROVIDER=python` set explicitly, so this didn't change live
+   behavior — it just makes the code's own default match the intended
+   policy, for anyone running without that `.env` override.)
+7. Both the local model and Gemini still run in parallel on every advisory
+   request (`generateEnsembleAdvisory` via `Promise.allSettled`) — Gemini
+   still contributes content when reachable, it's just no longer the
+   tie-breaker. If Gemini is unreachable, the local-model-only result is
+   already a complete answer (confirmed via `generatePythonOnlyAdvisory`,
+   which existed already and needed no changes.)
 
-**Risk:** medium. Changes an existing code path's priority order; needs careful
-testing that the "local-first" output quality doesn't regress versus today's
-ensemble, and that the frontend handles the new `mode` values without breaking
-current rendering.
+**Risk:** was medium going in; came out low because the levers for both parts
+turned out to be small, targeted changes (one new fallback branch for
+forecast, one flipped default for advisory) rather than a rewrite. Backend
+typecheck and the existing Jest suite both pass after these changes.
 
 ## Phase 2b — Surface the Super El Niño period in historical data
 
