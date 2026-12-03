@@ -13,3 +13,8 @@ E. Forecast should seen in the system about heat and other weather or climate ba
 >> nalagay din dito use for forecast analysis 
 
 F. Use pagasa climate data as training data for model selected
+
+
+# basta 
+
+kailangan ng standalone ng system ng hindi umaasa sa API 
