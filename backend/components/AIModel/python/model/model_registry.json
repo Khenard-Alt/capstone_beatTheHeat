@@ -1,22 +1,22 @@
 {
-  "generated_at": "2026-09-24T04:17:09.650925+00:00",
+  "generated_at": "2026-12-03T16:42:03.388179+00:00",
   "status": "needs-review",
   "promotion": {
     "blocked": true,
     "reasons": [
-      "Holdout missing class: extreme-danger",
-      "Perfect f1 for safe with low support (6)"
+      "Holdout missing class: danger",
+      "Holdout missing class: extreme-danger"
     ]
   },
   "data": {
     "rows": null,
-    "min_class_count": 5,
+    "min_class_count": 0,
     "class_counts": {
-      "safe": 567,
-      "caution": 1854,
-      "extreme-caution": 2195,
-      "danger": 71,
-      "extreme-danger": 8
+      "safe": 714,
+      "caution": 3512,
+      "extreme-caution": 5859,
+      "danger": 662,
+      "extreme-danger": 74
     },
     "label_map": {
       "caution": 0,
@@ -27,9 +27,9 @@
     }
   },
   "metrics": {
-    "final_accuracy": 0.9527186761229315,
-    "holdout_accuracy": 0.8550106609808102,
-    "stratified_accuracy": 0.9527186761229315
+    "final_accuracy": 0.9794661190965093,
+    "holdout_accuracy": 0.9870609981515711,
+    "stratified_accuracy": 0.9794661190965093
   },
   "artifacts": {
     "model": "heat_advisory_model.joblib",

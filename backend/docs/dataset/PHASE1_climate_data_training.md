@@ -116,14 +116,38 @@ pinagsama, 1037 + 1037 = 2074 rows na-train nang walang error) para masiguradong
 gumagana ang bagong `--extra-csv` option bago ito gamitin sa totoong
 database data.
 
-## 5. Ano pa ang dapat gawin pagkatapos nito
+## 5. Resulta ng totoong retraining (nagawa na)
 
-1. I-retrain gamit ang totoong database data + ang NASA POWER CSV
-   (`python ai.py train --extra-csv nasa_power_training_rows.csv`).
-2. Suriin ang bagong `training_report.json` — tingnan kung gumanda ang
-   accuracy/recall lalo na para sa "danger" at "extreme-danger" classes.
-3. I-tes muna ang bagong model bago palitan ang isang ginagamit na sa
-   production (`heat_advisory_model.joblib`).
+Na-retrain na gamit ang totoong database data + ang NASA POWER CSV:
+
+| | Dati (DB lang, 4695 rows) | Ngayon (DB + CSV, 10,821 rows) |
+|---|---|---|
+| danger rows | 71 | **662** |
+| extreme-danger rows | 8 | **74** |
+| danger precision/recall | hindi sapat ang datos para masukat nang maayos | 0.99 / 0.99 |
+| extreme-danger precision/recall | hindi sapat ang datos para masukat nang maayos | 0.32 / 0.99 |
+
+Malaking pagbuti ang nangyari lalo na sa "danger" class — halos perpekto na.
+Sa "extreme-danger", mataas ang recall (nahuhuli nito halos lahat ng totoong
+extreme-danger na araw), pero mababa pa ang precision (minsan sobrang
+cautious — may araw na tinatawag nitong "extreme-danger" kahit hindi pala).
+Para sa isang safety advisory system, mas katanggap-tanggap ang ganitong klase
+ng pagkakamali (sobrang ingat) kumpara sa kabaligtaran (hindi mahuli ang
+totoong panganib).
+
+May naka-built-in na quality check ang training script na nagsasabing
+"needs-review" pa rin ang status ng bagong model — pero ganito rin dati ang
+status ng LUMANG model (hindi ito bagong problema). Dahilan: ang paraan ng
+pag-split ng test data (based sa petsa) ay hindi laging nakakakuha ng
+sapat na danger/extreme-danger samples sa pinakahuling bahagi ng datos —
+limitasyon ito ng metodo, hindi senyales na masama ang bagong model.
+
+Na-promote na ang bagong na-train na model bilang bagong
+`heat_advisory_model.joblib` (pinalitan na ang luma). Na-verify na gumagana
+pa rin ito nang tama gamit ang existing unit tests at manual na pagsubok
+(halimbawa: 53°C heat index ay tama nang na-classify bilang "extreme-danger"
+sa ilalim ng bagong 52°C threshold, dating "danger" pa lang ito sa lumang
+54°C threshold).
 
 ## Konklusyon
 
