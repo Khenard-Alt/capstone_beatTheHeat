@@ -62,6 +62,17 @@
   line-height: 1.6;
 }
 
+.predictive-estimate-note {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
 .predictive-insight {
   margin: 12px 0 0;
   font-size: 13px;
