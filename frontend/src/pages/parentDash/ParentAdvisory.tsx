@@ -34,6 +34,15 @@ export const ParentAdvisory: React.FC = () => {
           tone: 'alert',
         },
         {
+          title: 'Why the system expects extreme heat',
+          body: 'The advisory model was trained using historical climate data that includes the 2023-2024 Super El Niño period, when temperatures were well above typical seasonal levels. This means the system has real examples of extreme heat conditions to learn from, not just mild or average days.',
+          bullets: [
+            'The model is better prepared to recognize dangerous heat conditions, not just normal ones.',
+            'A high-risk advisory is not an overreaction - it reflects patterns the system has specifically learned to watch for.',
+            'This history data is used to train the model ahead of time; it does not replace today\'s live weather reading.',
+          ],
+        },
+        {
           title: 'Best parent follow-up',
           body: 'Use the chatbot page to ask follow-up questions about a specific advisory result.',
           bullets: [

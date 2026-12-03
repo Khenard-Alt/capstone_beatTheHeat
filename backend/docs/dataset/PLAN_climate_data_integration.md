@@ -139,26 +139,38 @@ turned out to be small, targeted changes (one new fallback branch for
 forecast, one flipped default for advisory) rather than a rewrite. Backend
 typecheck and the existing Jest suite both pass after these changes.
 
-## Phase 2b — Surface the Super El Niño period in historical data
+## Phase 2b — Surface the Super El Niño period — DONE (adjusted from the
+## original plan below)
 
-The CSV's 2024 range sits inside the Super El Niño episode (roughly
-2023 into mid-2024). Wherever this historical data is shown, that context
-should be visible rather than silently averaged away.
+The CSV's 2024 range sits inside the tail end of the 2023-2024 Super El Niño
+episode. Original idea was a dynamic marker/band on the Climate History chart
+wherever that date range appears.
 
-1. Identify the El Niño date range within the dataset and tag those rows (or
-   just annotate the range) when building Climate History / any chart drawn
-   from the CSV.
-2. In the Climate History UI, show a visual marker/band or a note across that
-   date range (e.g. "Super El Niño period — temperatures above typical
-   seasonal average").
-3. When the Phase 2a seasonal-average forecast routine computes its estimate,
-   consider whether to exclude or down-weight the El Niño months so an El
-   Niño-skewed average isn't quietly treated as "normal" for future years —
-   or, alternatively, keep both an "El Niño year" and "typical year" baseline
-   and let the UI/advisory note which one the current estimate leans on.
+**Correction found during implementation:** the admin/teacher/staff Heat
+Index history page (`frontend/src/pages/HeatIndex.tsx`) only ever shows the
+school's own live-collected data (daily/weekly/monthly rolling windows from
+"now"), which never reaches back to 2023-2024. A marker conditioned on the
+displayed date range would simply never fire — dead code, not a real feature.
+The only place the El Niño period actually exists in this system is inside
+the *training dataset*, not in anything rendered live.
 
-**Risk:** low–medium. Mostly presentation; the only judgment call is how Phase
-2a's averaging should treat the El Niño months statistically.
+Given that, the awareness goal is better served as a static, always-visible
+explanation rather than a conditional chart overlay:
+
+1. Added a new section, "Why the system expects extreme heat," to
+   `frontend/src/pages/parentDash/ParentAdvisory.tsx` (parent-facing, per the
+   project's own "who can see what" decision), explaining in plain language
+   that the advisory model's training data includes the 2023-2024 Super El
+   Niño period, so a high-risk reading isn't an overreaction — it reflects a
+   real extreme-heat pattern the model has specifically learned from.
+2. Did not change `getForecastOutlook()`'s climatology averaging (the
+   original idea of down-weighting El Niño months): the forecast only ever
+   looks a few days ahead from "today," never into the 2023-2024 window
+   either, so this had the same "never actually triggers" problem as the
+   chart marker. Left as a documented non-issue rather than solved.
+
+**Risk:** low. Presentation-only, one new static section in an existing
+page, no data-shape or scheduling changes.
 
 ## Phase 3 — Frontend items from the same notes (independent of the above)
 
