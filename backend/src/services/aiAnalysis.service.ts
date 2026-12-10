@@ -176,7 +176,7 @@ class AIAnalysisService {
 			if (isElNinoQuery) {
 				const elNinoAdvisory = this.buildElNinoAdvisory(input.weather, languageStyle);
 				const adjustedElNino = this.applyQueryPolicy(elNinoAdvisory, input, scopedQuery, languageStyle);
-				const variedElNino = this.applyVariation(adjustedElNino, variationSeed, languageStyle);
+				const variedElNino = this.applyVariation(adjustedElNino, variationSeed, languageStyle, true);
 				const filledElNino = this.fillHealthDefaults(variedElNino, input.weather);
 				await this.logAdvisoryAudit(input, scopedQuery, filledElNino, 'fallback', 'climate-history-el-nino');
 				return this.maybeAttachSingle(filledElNino, input);
@@ -188,7 +188,7 @@ class AIAnalysisService {
 			const comparison = weatherService.compareToClimatology(targetDate, input.weather.heatIndexC);
 			const historyAdvisory = this.buildClimateHistoryAdvisory(summary, trend, comparison, languageStyle);
 			const adjustedHistory = this.applyQueryPolicy(historyAdvisory, input, scopedQuery, languageStyle);
-			const variedHistory = this.applyVariation(adjustedHistory, variationSeed, languageStyle);
+			const variedHistory = this.applyVariation(adjustedHistory, variationSeed, languageStyle, true);
 			const filledHistory = this.fillHealthDefaults(variedHistory, input.weather);
 			await this.logAdvisoryAudit(input, scopedQuery, filledHistory, 'fallback', 'climate-history');
 			return this.maybeAttachSingle(filledHistory, input);
@@ -830,8 +830,13 @@ class AIAnalysisService {
 		return styles[Math.abs(seed) % styles.length];
 	}
 
-	private applyVariation(result: AdvisoryResult, seed: number, languageStyle: LanguageStyle): AdvisoryResult {
-		const suffix = this.getVariationSuffix(seed, languageStyle);
+	private applyVariation(result: AdvisoryResult, seed: number, languageStyle: LanguageStyle, skipSuffix = false): AdvisoryResult {
+		// skipSuffix exists because the generic hydration/heat-exposure suffixes
+		// below read as a non-sequitur when tacked onto an answer that isn't
+		// "what to do about today's heat" - e.g. an El Niño/climate-history
+		// answer ending in "Avoid peak heat exposure." regardless of what the
+		// summary actually said. Callers for those intents pass true.
+		const suffix = skipSuffix ? '' : this.getVariationSuffix(seed, languageStyle);
 		const summaryBase = suffix && !result.summary.includes(suffix) ? `${result.summary} ${suffix}`.trim() : result.summary;
 
 		// Apply deterministic paraphrase/substitution to increase variation.
@@ -1171,7 +1176,12 @@ class AIAnalysisService {
 			return 'suspension';
 		}
 
-		if (['hi', 'hello', 'hey', 'kumusta', 'kamusta', 'good morning', 'good afternoon', 'good evening'].some((token) => lowered === token || lowered.startsWith(`${token} `))) {
+		// Strip trailing punctuation (?, !, .) before comparing so "kamusta?" /
+		// "hello!" still match - the exact === / startsWith checks below would
+		// otherwise miss any greeting that isn't immediately followed by a
+		// space or nothing.
+		const loweredNoPunctuation = lowered.replace(/[?!.,]+$/, '').trim();
+		if (['hi', 'hello', 'hey', 'kumusta', 'kamusta', 'good morning', 'good afternoon', 'good evening'].some((token) => loweredNoPunctuation === token || loweredNoPunctuation.startsWith(`${token} `))) {
 			return 'greeting';
 		}
 
@@ -1212,7 +1222,11 @@ class AIAnalysisService {
 			// Catches mixed Taglish phrasing like "pinakamainit na month" that the
 			// exact-phrase tokens above miss (they only match "buwan").
 			((lowered.includes('pinakamainit') || lowered.includes('pinakamalamig')) &&
-				(lowered.includes('buwan') || lowered.includes('month')))
+				(lowered.includes('buwan') || lowered.includes('month'))) ||
+			// "Status/kalagayan ngayong buwan/this month" - asking about the
+			// current month's typical pattern, not just today's live reading.
+			((lowered.includes('ngayong buwan') || lowered.includes('this month')) &&
+				(lowered.includes('status') || lowered.includes('kalagayan') || lowered.includes('klima') || lowered.includes('weather') || lowered.includes('init')))
 		) {
 			return 'climate-history';
 		}
@@ -1506,11 +1520,11 @@ class AIAnalysisService {
 		// underway, so the answer should cover both without asserting which.
 		const pagasaUrl = 'https://www.pagasa.dost.gov.ph/climate/el-nino-la-nina/monitoring';
 		const summaryEnglish =
-			`This system doesn't track El Niño/La Niña in real time, so it can't say whether one is happening right now or predict when the next one starts - that's an ocean-climate forecast (ENSO outlook) issued by PAGASA and NOAA, not something derived from this project's school-local dataset. For the current ENSO status and outlook, check PAGASA's monitoring page: ${pagasaUrl}. Separately, this system's training data (NASA POWER, 2024-01-01 onward) includes the tail end of the 2023-2024 Super El Niño, so the heat advisory model has real extreme-heat examples to recognize - that's historical training context, not a live ENSO reading.`;
+			"Good question, but that one's outside what I can check — I don't track El Niño/La Niña in real time, so I can't tell you if one's happening now or when the next one starts. That call belongs to PAGASA and NOAA's ocean-climate monitoring, not this school's weather data. What I do have: part of the 2023-2024 Super El Niño is in my training data, so I've learned from real extreme-heat days like that — but that's history, not a live reading. Check PAGASA's page below for the actual current status.";
 		const summaryTagalog =
-			`Hindi real-time sinusubaybayan ng system na ito ang El Niño/La Niña, kaya hindi nito masasabi kung meron ba ngayon o kailan mangyayari ang susunod - iyon ay ocean-climate forecast (ENSO outlook) na galing sa PAGASA at NOAA, hindi mula sa school-local na dataset natin. Para sa kasalukuyang ENSO status, tingnan ang monitoring page ng PAGASA: ${pagasaUrl}. Bukod dito, kasama sa training data ng system (NASA POWER, mula 2024-01-01) ang tail end ng 2023-2024 Super El Niño, kaya may totoong extreme-heat example ang model na makikilala - historical training context lang ito, hindi live na ENSO reading.`;
+			"Magandang tanong, pero wala akong access doon — hindi ko real-time sinusubaybayan ang El Niño/La Niña, kaya hindi ko masasabi kung meron ngayon o kailan magsisimula ang susunod. Trabaho yan ng PAGASA at NOAA, hindi ng weather data ng school natin. Ang meron ako: parte ng 2023-2024 Super El Niño ay nasa training data ko, kaya may natutunan akong totoong extreme-heat days — pero history lang yun, hindi live reading. Tingnan na lang ang PAGASA page sa baba para sa totoong current status.";
 		const summaryTaglish =
-			`Hindi real-time sinusubaybayan ng system na ito ang El Niño/La Niña, kaya hindi masasabi kung meron ba right now or kailan magsisimula ang next one - that's an ocean-climate forecast (ENSO outlook) from PAGASA and NOAA, hindi galing sa school-local dataset natin. For current ENSO status, check ang monitoring page ng PAGASA: ${pagasaUrl}. Separately, kasama sa training data ng system (NASA POWER, since 2024-01-01) ang tail end ng 2023-2024 Super El Niño, kaya may real extreme-heat example ang model na makikilala - historical training context lang ito, hindi live ENSO reading.`;
+			"Good question, pero wala akong access doon — hindi ko real-time tina-track ang El Niño/La Niña, kaya hindi ko masasabi kung meron ngayon or kailan magsisimula ang next one. PAGASA and NOAA's job yan, hindi ng school weather data natin. Ang meron ako: part of the 2023-2024 Super El Niño is nasa training data ko, kaya may natutunan akong real extreme-heat days — pero history lang yun, not a live reading. Check na lang ang PAGASA page sa baba for the actual current status.";
 
 		const summary = languageStyle === 'tagalog' ? summaryTagalog : languageStyle === 'taglish' ? summaryTaglish : summaryEnglish;
 
@@ -1574,10 +1588,10 @@ class AIAnalysisService {
 
 		const baseSummaryText =
 			languageStyle === 'tagalog'
-				? `Base sa historical climate data, ang karaniwang heat index para sa ${summary.date} ay ${summary.heatIndexC}°C (${summary.heatLevel}), mula sa average max temp na ${summary.avgMaxTempC}°C at humidity na ${summary.avgHumidityPercent}%.`
+				? `Sa mga nakaraang taon, karaniwang ganito ang init sa ${summary.date}: around ${summary.heatIndexC}°C na heat index (${summary.heatLevel}), mula sa average max temp na ${summary.avgMaxTempC}°C at humidity na ${summary.avgHumidityPercent}%.`
 				: languageStyle === 'taglish'
-				? `Based sa historical climate data, ang average heat index for ${summary.date} ay ${summary.heatIndexC}°C (${summary.heatLevel}), from average max temp ${summary.avgMaxTempC}°C and humidity ${summary.avgHumidityPercent}%.`
-				: `Based on historical climate data, the average heat index for ${summary.date} is ${summary.heatIndexC}°C (${summary.heatLevel}), from an average max temperature of ${summary.avgMaxTempC}°C and humidity of ${summary.avgHumidityPercent}%.`;
+				? `Sa past years, ganito karaniwan ang init sa ${summary.date}: around ${summary.heatIndexC}°C na heat index (${summary.heatLevel}), from average max temp ${summary.avgMaxTempC}°C and humidity ${summary.avgHumidityPercent}%.`
+				: `In past years, ${summary.date} has typically run around ${summary.heatIndexC}°C heat index (${summary.heatLevel}), from an average max temperature of ${summary.avgMaxTempC}°C and humidity of ${summary.avgHumidityPercent}%.`;
 
 		return {
 			summary: [baseSummaryText, comparisonNote].filter(Boolean).join(' '),
