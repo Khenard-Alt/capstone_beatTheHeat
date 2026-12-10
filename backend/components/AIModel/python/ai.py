@@ -272,7 +272,13 @@ def build_dataset(rows: List[Dict[str, object]]) -> Tuple[pd.DataFrame, pd.Serie
 	if df.empty:
 		raise RuntimeError("No rows with valid observed_at timestamps.")
 
-	features = df[["temperature_c", "humidity_percent", "wind_speed_mps", "pressure_hpa", "heat_index_c"]]
+	# Seasonal feature (PLAN_chatbot_climate_history.md, item 7): the model
+	# previously only saw a single instantaneous weather snapshot, with no way
+	# to learn that risk varies by time of year. The NASA POWER dataset spans
+	# 2024-2026 across all months, so this is now learnable from real data.
+	df["month"] = df["observed_at"].dt.month
+
+	features = df[["temperature_c", "humidity_percent", "wind_speed_mps", "pressure_hpa", "heat_index_c", "month"]]
 	labels = df["heat_level"].astype(str)
 	timestamps = df["observed_at"]
 	return features, labels, timestamps
@@ -317,7 +323,7 @@ def train_model(
 	labels_full = labels.reset_index(drop=True).copy()
 
 	# Reserve an out-of-time holdout (last 10% chronologically) that will not be resampled
-	feature_cols = ["temperature_c", "humidity_percent", "wind_speed_mps", "pressure_hpa", "heat_index_c"]
+	feature_cols = ["temperature_c", "humidity_percent", "wind_speed_mps", "pressure_hpa", "heat_index_c", "month"]
 	holdout_n = max(1, int(len(features) * 0.1))
 	holdout_X = features.iloc[-holdout_n:][feature_cols].values
 	holdout_y = labels.map(label_map).values[-holdout_n:]
@@ -350,7 +356,7 @@ def train_model(
 	labels = labels.iloc[:-holdout_n].reset_index(drop=True)
 	y = labels.map(label_map).values
 
-	feature_cols = ["temperature_c", "humidity_percent", "wind_speed_mps", "pressure_hpa", "heat_index_c"]
+	feature_cols = ["temperature_c", "humidity_percent", "wind_speed_mps", "pressure_hpa", "heat_index_c", "month"]
 
 	# Stratified cross-validation keeps every class represented in each fold.
 	tscv = StratifiedKFold(n_splits=4, shuffle=True, random_state=42)
@@ -449,7 +455,7 @@ def train_model(
 		train_df, test_df = train_test_split(full_df, test_size=0.2, stratify=full_df['label'], random_state=42)
 
 	# Rebalance training set: prefer SMOTE synthetic oversampling for minorities.
-	feature_cols = ["temperature_c", "humidity_percent", "wind_speed_mps", "pressure_hpa", "heat_index_c"]
+	feature_cols = ["temperature_c", "humidity_percent", "wind_speed_mps", "pressure_hpa", "heat_index_c", "month"]
 	# Map labels to integer indices for SMOTE and training
 	train_df['label_int'] = train_df['label'].map(label_map)
 	test_df['label_int'] = test_df['label'].map(label_map)
@@ -726,7 +732,7 @@ def tune_model(features: pd.DataFrame, labels: pd.Series, output_dir: Path) -> D
 	Saves `tuning_report.json` under `output_dir` with best params and CV results.
 	Returns best_params dict.
 	"""
-	feature_cols = ["temperature_c", "humidity_percent", "wind_speed_mps", "pressure_hpa", "heat_index_c"]
+	feature_cols = ["temperature_c", "humidity_percent", "wind_speed_mps", "pressure_hpa", "heat_index_c", "month"]
 	X = features[feature_cols].values
 	label_map = {label: idx for idx, label in enumerate(sorted(labels.unique()))}
 	y = labels.map(label_map).values
@@ -780,6 +786,7 @@ def predict_risk_level(model: object, label_map: Dict[str, int], features: Dict[
 			features["wind_speed_mps"],
 			features["pressure_hpa"],
 			features["heat_index_c"],
+			features.get("month", datetime.now(timezone.utc).month),
 		]]
 	)
 	predicted_idx = int(model.predict(input_vector)[0])
@@ -934,6 +941,7 @@ def run_prediction(model_dir: Path, input_json: Path, language_style: str) -> No
 		"wind_speed_mps": payload["windSpeedMps"],
 		"pressure_hpa": payload["pressureHpa"],
 		"heat_index_c": payload["heatIndexC"],
+		"month": payload.get("month", datetime.now(timezone.utc).month),
 		"source": payload.get("source", "unknown"),
 	}
 	model_risk_level, confidence = predict_risk_level(model, label_map, features)

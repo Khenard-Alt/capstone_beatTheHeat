@@ -40,3 +40,40 @@ export const getClimatologyForDate = (date: Date): ClimatologyEntry | null => {
 	const doy = dayOfYear(date);
 	return climatologyByDoy.get(doy) ?? climatologyByDoy.get(Math.min(doy, 365)) ?? null;
 };
+
+export interface ClimatologyMonthSummary {
+	month: number; // 1-12
+	avgMaxTempC: number;
+	avgHumidityPercent: number;
+}
+
+/**
+ * Groups the 366-entry day-of-year table into calendar months, averaging
+ * each month's daily values. Used to answer "which month runs hottest"
+ * trend questions without needing a specific date.
+ */
+export const listClimatologyMonthlySummary = (): ClimatologyMonthSummary[] => {
+	const buckets = new Map<number, { tempSum: number; humiditySum: number; count: number }>();
+
+	for (const entry of climatologyByDoy.values()) {
+		// 2023 is not a leap year, so doy 1-365 maps cleanly to calendar months;
+		// any stray doy 366 is folded into December alongside day 365.
+		const refDate = new Date(Date.UTC(2023, 0, 1));
+		refDate.setUTCDate(Math.min(entry.doy, 365));
+		const month = refDate.getUTCMonth() + 1;
+
+		const bucket = buckets.get(month) ?? { tempSum: 0, humiditySum: 0, count: 0 };
+		bucket.tempSum += entry.avgMaxTempC;
+		bucket.humiditySum += entry.avgHumidityPercent;
+		bucket.count += 1;
+		buckets.set(month, bucket);
+	}
+
+	return Array.from(buckets.entries())
+		.map(([month, bucket]) => ({
+			month,
+			avgMaxTempC: Number((bucket.tempSum / bucket.count).toFixed(1)),
+			avgHumidityPercent: Number((bucket.humiditySum / bucket.count).toFixed(1)),
+		}))
+		.sort((a, b) => a.month - b.month);
+};

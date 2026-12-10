@@ -30,7 +30,21 @@ interface HeatIndexData {
   avgHeatIndex: number;
   minHeatIndex?: number;
   maxHeatIndex?: number;
+  climatologyHeatIndex?: number;
 }
+
+interface ClimatologyTrendMonth {
+  month: number;
+  avgMaxTempC: number;
+  avgHumidityPercent: number;
+  heatIndexC: number;
+  heatLevel: HeatLevel;
+}
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
 
 export const HeatIndex: React.FC = () => {
   const [viewMode, setViewMode] = useState<'daily' | 'weekly' | 'monthly'>('daily');
@@ -59,6 +73,34 @@ export const HeatIndex: React.FC = () => {
   const [forecastDays, setForecastDays] = useState<ForecastDay[]>([]);
   const [forecastMode, setForecastMode] = useState<string | null>(null);
   const [forecastLoading, setForecastLoading] = useState(false);
+
+  // Historical climate trend (hottest/coolest month) - same 2024-2026 NASA
+  // POWER dataset that backs the forecast's local-climate-estimate fallback.
+  // Fetched once on mount, independent of the history filters.
+  const [trendMonths, setTrendMonths] = useState<ClimatologyTrendMonth[]>([]);
+  const [hottestMonth, setHottestMonth] = useState<ClimatologyTrendMonth | null>(null);
+  const [coolestMonth, setCoolestMonth] = useState<ClimatologyTrendMonth | null>(null);
+  const [trendLoading, setTrendLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchTrend = async () => {
+      try {
+        setTrendLoading(true);
+        const response = await apiClient.get('/api/weather/climatology/trend');
+        if (response.data?.success && response.data?.data) {
+          setTrendMonths(response.data.data.months ?? []);
+          setHottestMonth(response.data.data.hottestMonth ?? null);
+          setCoolestMonth(response.data.data.coolestMonth ?? null);
+        }
+      } catch (err) {
+        console.error('Failed to fetch climate trend:', err);
+      } finally {
+        setTrendLoading(false);
+      }
+    };
+
+    fetchTrend();
+  }, []);
 
   // Independent of the history filters above - this is "what's coming", not
   // "what already happened", so it doesn't need to react to viewMode/custom
@@ -113,6 +155,29 @@ export const HeatIndex: React.FC = () => {
             displayTime: formatDateTimeCompact(point.time),
             fullTime: formatDateTimeGlobal(point.time),
           }));
+
+          // Overlay the historical climatology average onto the custom-range
+          // chart so an unusually hot/cool stretch is visually obvious - only
+          // meaningful for a custom range, since daily/weekly/monthly points
+          // aren't reliably one-per-calendar-day.
+          if (isCustomRangeReady) {
+            try {
+              const climatologyResponse = await apiClient.get('/api/weather/climatology/range', {
+                params: { startDate: customStartDate, endDate: customEndDate },
+              });
+              const climatologyByDate = new Map<string, number>(
+                (climatologyResponse.data?.data ?? []).map((entry: { date: string; heatIndexC: number }) => [entry.date, entry.heatIndexC])
+              );
+              formattedHistory.forEach((point) => {
+                const climatologyValue = climatologyByDate.get(point.time);
+                if (climatologyValue !== undefined) {
+                  point.climatologyHeatIndex = climatologyValue;
+                }
+              });
+            } catch (climatologyErr) {
+              console.error('Failed to fetch climatology overlay:', climatologyErr);
+            }
+          }
 
           setData(formattedHistory);
 
@@ -286,6 +351,15 @@ export const HeatIndex: React.FC = () => {
                 name: 'Heat Index (°C)',
                 color: CHART_COLORS.heatIndex,
               },
+              ...(useCustomRange && data.some((point) => point.climatologyHeatIndex !== undefined)
+                ? [
+                    {
+                      key: 'climatologyHeatIndex',
+                      name: 'Historical Average (2024-2026)',
+                      color: CHART_COLORS.humidity,
+                    },
+                  ]
+                : []),
             ]}
             xAxisKey={xKey}
             xAxisAngle={-12}
@@ -381,6 +455,42 @@ export const HeatIndex: React.FC = () => {
         )}
         {!forecastLoading && forecastDays.length === 0 && (
           <div className="empty-state">Forecast data is unavailable right now.</div>
+        )}
+      </Card>
+
+      <Card title="Historical Climate Trend (2024-2026)">
+        {trendLoading && <div className="loading-state">Loading...</div>}
+        {!trendLoading && hottestMonth && coolestMonth && (
+          <>
+            <div className="climate-trend-summary">
+              <div className="climate-trend-item" data-heat-level={hottestMonth.heatLevel}>
+                <div className="climate-trend-label">Hottest month on average</div>
+                <div className="climate-trend-value">{MONTH_NAMES[hottestMonth.month - 1]}</div>
+                <div className="climate-trend-detail">{hottestMonth.heatIndexC}°C avg heat index</div>
+              </div>
+              <div className="climate-trend-item" data-heat-level={coolestMonth.heatLevel}>
+                <div className="climate-trend-label">Coolest month on average</div>
+                <div className="climate-trend-value">{MONTH_NAMES[coolestMonth.month - 1]}</div>
+                <div className="climate-trend-detail">{coolestMonth.heatIndexC}°C avg heat index</div>
+              </div>
+            </div>
+            <Chart
+              data={trendMonths.map((month) => ({ ...month, monthLabel: MONTH_NAMES[month.month - 1].slice(0, 3) }))}
+              type="bar"
+              dataKeys={[
+                {
+                  key: 'heatIndexC',
+                  name: 'Avg Heat Index (°C)',
+                  color: CHART_COLORS.heatIndex,
+                },
+              ]}
+              xAxisKey="monthLabel"
+              height={260}
+            />
+          </>
+        )}
+        {!trendLoading && (!hottestMonth || !coolestMonth) && (
+          <div className="empty-state">Historical climate trend is unavailable right now.</div>
         )}
       </Card>
     </div>

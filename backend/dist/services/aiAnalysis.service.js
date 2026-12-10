@@ -127,9 +127,25 @@ class AIAnalysisService {
             await this.logAdvisoryAudit(input, scopedQuery, variedRefusal, 'fallback', 'scope-guard');
             return this.maybeAttachSingle(variedRefusal, input);
         }
+        if (intent === 'climate-history') {
+            const targetDate = this.extractDateFromQuery(rawQuery) ?? new Date();
+            const summary = weather_service_1.weatherService.getClimatologySummary(targetDate);
+            const trend = weather_service_1.weatherService.getClimatologyTrend();
+            const comparison = weather_service_1.weatherService.compareToClimatology(targetDate, input.weather.heatIndexC);
+            const historyAdvisory = this.buildClimateHistoryAdvisory(summary, trend, comparison, languageStyle);
+            const adjustedHistory = this.applyQueryPolicy(historyAdvisory, input, scopedQuery, languageStyle);
+            const variedHistory = this.applyVariation(adjustedHistory, variationSeed, languageStyle);
+            const filledHistory = this.fillHealthDefaults(variedHistory, input.weather);
+            await this.logAdvisoryAudit(input, scopedQuery, filledHistory, 'fallback', 'climate-history');
+            return this.maybeAttachSingle(filledHistory, input);
+        }
         if (intent === 'forecast') {
             const forecastData = await weather_service_1.weatherService.getForecastOutlook(7);
             const forecastAdvisory = this.buildForecastAdvisory(forecastData.days, languageStyle, forecastData.mode);
+            const historicalDiffNote = this.buildForecastHistoricalDiffNote(forecastData.days);
+            if (historicalDiffNote) {
+                forecastAdvisory.safetyTips = [...forecastAdvisory.safetyTips, historicalDiffNote];
+            }
             const adjustedForecast = this.applyQueryPolicy(forecastAdvisory, input, scopedQuery, languageStyle);
             const variedForecast = this.applyVariation(adjustedForecast, variationSeed, languageStyle);
             const filledForecast = this.fillHealthDefaults(variedForecast, input.weather);
@@ -454,6 +470,10 @@ class AIAnalysisService {
                 windSpeedMps: input.weather.windSpeedMps,
                 pressureHpa: input.weather.pressureHpa,
                 heatIndexC: input.weather.heatIndexC,
+                // Seasonal feature the model was retrained with (PLAN_chatbot_climate_history.md,
+                // item 7) - derived from the weather reading's own timestamp so it reflects
+                // when the condition was observed, not necessarily "now".
+                month: new Date(input.weather.timestamp ?? Date.now()).getUTCMonth() + 1,
                 source: input.weather.source,
             };
             await (0, promises_1.writeFile)(inputPath, JSON.stringify(payload), 'utf-8');
@@ -825,7 +845,7 @@ class AIAnalysisService {
             return 'in-scope';
         }
         const lowered = query.toLowerCase();
-        if (['greeting', 'thanks', 'capability'].includes(this.detectConversationIntent(lowered))) {
+        if (['greeting', 'thanks', 'capability', 'climate-history'].includes(this.detectConversationIntent(lowered))) {
             return 'in-scope';
         }
         const inScopeSignals = [
@@ -938,6 +958,29 @@ class AIAnalysisService {
         }
         if (['what can you do', 'kaya mo', 'ano kaya mo', 'anong pwede itanong', 'help me use'].some((token) => lowered.includes(token))) {
             return 'capability';
+        }
+        if ([
+            'weather history',
+            'climate history',
+            'heat history',
+            'noong',
+            'nung',
+            'nakaraang',
+            'last month',
+            'last year',
+            'last april',
+            'kumpara sa normal',
+            'kumpara sa average',
+            'normal ba ito',
+            'normal ba ang init',
+            'average na init',
+            'historical average',
+            'hottest month',
+            'coolest month',
+            'pinakamainit na buwan',
+            'pinakamalamig na buwan',
+        ].some((token) => lowered.includes(token))) {
+            return 'climate-history';
         }
         if (['forecast', 'predictions', 'prediction', 'next days', 'tomorrow', 'in the coming days', 'weather outlook', 'next week', 'this week', '1 week', 'one week', '7 days', 'seven days'].some((token) => lowered.includes(token))) {
             return 'forecast';
@@ -1120,6 +1163,90 @@ class AIAnalysisService {
             safetyTips: ['Stay within official school and DepEd advisories for final decisions.', 'Use latest heat updates for best recommendations.'],
             scopeNote: 'Project scope only: heat, weather, school advisories, and parent/student precautions.',
         };
+    }
+    /** Picks up an explicit YYYY-MM-DD date in the query, if present; otherwise null. */
+    extractDateFromQuery(query) {
+        const match = query.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+        if (!match)
+            return null;
+        const parsed = new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00Z`);
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+    monthName(month) {
+        const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        return names[month - 1] ?? `Month ${month}`;
+    }
+    buildClimateHistoryAdvisory(summary, trend, comparison, languageStyle) {
+        if (!summary) {
+            return this.buildFallbackAdvisory({ query: '', weather: { source: 'fallback', location: '', temperatureC: 0, humidityPercent: 0, condition: '', windSpeedMps: 0, pressureHpa: 0, heatIndexC: 0, heatLevel: 'safe', timestamp: new Date().toISOString() } }, 'Provide current school heat safety advisory based on the given weather.', languageStyle);
+        }
+        const hottest = trend.hottestMonth;
+        const coolest = trend.coolestMonth;
+        const comparisonNote = comparison
+            ? comparison.status === 'above-normal'
+                ? `Today's heat index is ${comparison.deltaC}°C above the historical average for ${summary.date}.`
+                : comparison.status === 'below-normal'
+                    ? `Today's heat index is ${Math.abs(comparison.deltaC)}°C below the historical average for ${summary.date}.`
+                    : `Today's heat index is close to the historical average for ${summary.date}.`
+            : null;
+        const trendNote = `Based on the 2024-2026 NASA POWER climate dataset, ${this.monthName(hottest.month)} tends to run hottest (avg heat index ${hottest.heatIndexC}°C) and ${this.monthName(coolest.month)} tends to run coolest (avg heat index ${coolest.heatIndexC}°C).`;
+        const baseSummaryText = languageStyle === 'tagalog'
+            ? `Base sa historical climate data, ang karaniwang heat index para sa ${summary.date} ay ${summary.heatIndexC}°C (${summary.heatLevel}), mula sa average max temp na ${summary.avgMaxTempC}°C at humidity na ${summary.avgHumidityPercent}%.`
+            : languageStyle === 'taglish'
+                ? `Based sa historical climate data, ang average heat index for ${summary.date} ay ${summary.heatIndexC}°C (${summary.heatLevel}), from average max temp ${summary.avgMaxTempC}°C and humidity ${summary.avgHumidityPercent}%.`
+                : `Based on historical climate data, the average heat index for ${summary.date} is ${summary.heatIndexC}°C (${summary.heatLevel}), from an average max temperature of ${summary.avgMaxTempC}°C and humidity of ${summary.avgHumidityPercent}%.`;
+        return {
+            summary: [baseSummaryText, comparisonNote].filter(Boolean).join(' '),
+            riskLevel: summary.heatLevel,
+            actions: [
+                'Use this historical context to anticipate typically hot periods in the school calendar.',
+                'Plan indoor contingencies ahead of months that historically run hottest.',
+                'Treat today\'s live reading, not the historical average, as authoritative for same-day decisions.',
+            ],
+            safetyTips: [trendNote, `Historical sample size for this date: ${summary.sampleCount} days (2024-2026 dataset).`],
+            scopeNote: 'Historical seasonal estimate from the NASA POWER 2024-2026 climate dataset, not a live measurement.',
+            confidenceScore: 0.85,
+            decisionBasis: {
+                heatIndexC: summary.heatIndexC,
+                temperatureC: summary.avgMaxTempC,
+                humidityPercent: summary.avgHumidityPercent,
+                heatLevel: summary.heatLevel,
+                dataSource: 'nasa-power-climatology',
+                rationale: [
+                    `Historical average heat index for ${summary.date} is ${summary.heatIndexC}°C.`,
+                    trendNote,
+                ],
+            },
+            modelProfile: {
+                mode: 'rule-grounded-ai',
+                scope: 'system-only',
+            },
+        };
+    }
+    /**
+     * Diffs each forecast day against the historical climatology average for
+     * that same calendar date, and summarizes how the upcoming week compares
+     * to normal. Skipped for days the climatology table has no entry for
+     * (shouldn't happen - the table covers all 366 days - but defensive).
+     */
+    buildForecastHistoricalDiffNote(forecastDays) {
+        const diffs = forecastDays
+            .map((day) => {
+            const climatology = weather_service_1.weatherService.getClimatologySummary(new Date(`${day.date}T00:00:00Z`));
+            if (!climatology)
+                return null;
+            return { date: day.date, deltaC: Number((day.heatIndexC - climatology.heatIndexC).toFixed(1)) };
+        })
+            .filter((entry) => entry !== null);
+        if (diffs.length === 0)
+            return null;
+        const avgDeltaC = Number((diffs.reduce((sum, entry) => sum + entry.deltaC, 0) / diffs.length).toFixed(1));
+        const worstDiff = [...diffs].sort((a, b) => b.deltaC - a.deltaC)[0];
+        if (Math.abs(avgDeltaC) <= 1) {
+            return `This week's forecast tracks close to the historical average for these dates (avg ${avgDeltaC >= 0 ? '+' : ''}${avgDeltaC}°C).`;
+        }
+        const direction = avgDeltaC > 0 ? 'warmer' : 'cooler';
+        return `This week's forecast runs ${Math.abs(avgDeltaC)}°C ${direction} than the historical average for these dates, peaking on ${worstDiff.date} (${worstDiff.deltaC >= 0 ? '+' : ''}${worstDiff.deltaC}°C vs. normal).`;
     }
     buildForecastAdvisory(forecastDays, languageStyle, mode) {
         if (forecastDays.length === 0) {

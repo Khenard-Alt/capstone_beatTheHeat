@@ -159,3 +159,35 @@
   font-size: 0.85rem;
   margin-bottom: 12px;
 }
+
+.climate-trend-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.climate-trend-item {
+  flex: 1;
+  min-width: 180px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+
+.climate-trend-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #6b7280);
+}
+
+.climate-trend-value {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.climate-trend-detail {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #6b7280);
+  margin-top: 2px;
+}

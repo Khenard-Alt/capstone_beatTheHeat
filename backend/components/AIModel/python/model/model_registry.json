@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T16:42:03.388179+00:00",
+  "generated_at": "2026-12-10T16:03:53.426607+00:00",
   "status": "needs-review",
   "promotion": {
     "blocked": true,
@@ -13,7 +13,7 @@
     "min_class_count": 0,
     "class_counts": {
       "safe": 714,
-      "caution": 3512,
+      "caution": 3766,
       "extreme-caution": 5859,
       "danger": 662,
       "extreme-danger": 74
@@ -27,9 +27,9 @@
     }
   },
   "metrics": {
-    "final_accuracy": 0.9794661190965093,
-    "holdout_accuracy": 0.9870609981515711,
-    "stratified_accuracy": 0.9794661190965093
+    "final_accuracy": 0.9809428284854563,
+    "holdout_accuracy": 0.987353206865402,
+    "stratified_accuracy": 0.9809428284854563
   },
   "artifacts": {
     "model": "heat_advisory_model.joblib",

@@ -3,7 +3,7 @@ import { env, hasWeatherApiKey } from '../config/environment';
 import { WeatherForecastDay, WeatherSnapshot } from '../types';
 import { auditLogService } from './auditLog.service';
 import { getHeatThresholds } from '../config/heatThresholds';
-import { getClimatologyForDate } from '../knowledge/climateClimatology';
+import { getClimatologyForDate, listClimatologyMonthlySummary } from '../knowledge/climateClimatology';
 
 interface OpenWeatherResponse {
 	name: string;
@@ -85,6 +85,37 @@ export interface WeatherForecastResult {
 	location: string;
 	days: WeatherForecastDay[];
 	notes: string[];
+}
+
+export interface ClimatologyDateSummary {
+	date: string;
+	location: string;
+	avgMaxTempC: number;
+	avgHumidityPercent: number;
+	heatIndexC: number;
+	heatLevel: WeatherSnapshot['heatLevel'];
+	sampleCount: number;
+}
+
+export interface ClimatologyComparison {
+	date: ClimatologyDateSummary;
+	comparedToHeatIndexC: number;
+	deltaC: number;
+	status: 'above-normal' | 'below-normal' | 'normal';
+}
+
+export interface ClimatologyTrendMonth {
+	month: number;
+	avgMaxTempC: number;
+	avgHumidityPercent: number;
+	heatIndexC: number;
+	heatLevel: WeatherSnapshot['heatLevel'];
+}
+
+export interface ClimatologyTrendSummary {
+	months: ClimatologyTrendMonth[];
+	hottestMonth: ClimatologyTrendMonth;
+	coolestMonth: ClimatologyTrendMonth;
 }
 
 // OpenWeather's free tier caps out at 60 calls/minute and 1,000,000/month.
@@ -531,6 +562,81 @@ class WeatherService {
 			heatLevel: this.getHeatLevel(heatIndexC),
 			timestamp: new Date().toISOString(),
 		};
+	}
+
+	/**
+	 * Seasonal "what this calendar day usually looks like" estimate, derived
+	 * from the same NASA POWER climatology table the forecast fallback uses.
+	 * Backward-looking (any date, past or future) vs. getForecastOutlook()
+	 * which is strictly the next N days from today.
+	 */
+	public getClimatologySummary(date: Date): ClimatologyDateSummary | null {
+		const climatology = getClimatologyForDate(date);
+		if (!climatology) return null;
+
+		const heatIndexC = Number(this.calculateHeatIndexC(climatology.avgMaxTempC, climatology.avgHumidityPercent).toFixed(1));
+
+		return {
+			date: date.toISOString().slice(0, 10),
+			location: this.schoolLocationName,
+			avgMaxTempC: climatology.avgMaxTempC,
+			avgHumidityPercent: climatology.avgHumidityPercent,
+			heatIndexC,
+			heatLevel: this.getHeatLevel(heatIndexC),
+			sampleCount: climatology.sampleCount,
+		};
+	}
+
+	/** Compares an observed/forecast heat index against the historical average for the same calendar day. */
+	public compareToClimatology(date: Date, observedHeatIndexC: number): ClimatologyComparison | null {
+		const summary = this.getClimatologySummary(date);
+		if (!summary) return null;
+
+		const deltaC = Number((observedHeatIndexC - summary.heatIndexC).toFixed(1));
+		const status: ClimatologyComparison['status'] = deltaC > 1 ? 'above-normal' : deltaC < -1 ? 'below-normal' : 'normal';
+
+		return {
+			date: summary,
+			comparedToHeatIndexC: observedHeatIndexC,
+			deltaC,
+			status,
+		};
+	}
+
+	/** Climatology summary for each calendar day in [startDate, endDate], inclusive. Capped at 400 days. */
+	public getClimatologyRange(startDate: Date, endDate: Date): ClimatologyDateSummary[] {
+		const results: ClimatologyDateSummary[] = [];
+		const cursor = new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth(), startDate.getUTCDate()));
+		const end = new Date(Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), endDate.getUTCDate()));
+
+		let guard = 0;
+		while (cursor.getTime() <= end.getTime() && guard < 400) {
+			const summary = this.getClimatologySummary(cursor);
+			if (summary) results.push(summary);
+			cursor.setUTCDate(cursor.getUTCDate() + 1);
+			guard++;
+		}
+
+		return results;
+	}
+
+	/** Which calendar months run hottest/coolest across the climatology dataset. */
+	public getClimatologyTrend(): ClimatologyTrendSummary {
+		const months = listClimatologyMonthlySummary().map((month) => {
+			const heatIndexC = Number(this.calculateHeatIndexC(month.avgMaxTempC, month.avgHumidityPercent).toFixed(1));
+			return {
+				month: month.month,
+				avgMaxTempC: month.avgMaxTempC,
+				avgHumidityPercent: month.avgHumidityPercent,
+				heatIndexC,
+				heatLevel: this.getHeatLevel(heatIndexC),
+			};
+		});
+
+		const hottestMonth = [...months].sort((a, b) => b.heatIndexC - a.heatIndexC)[0];
+		const coolestMonth = [...months].sort((a, b) => a.heatIndexC - b.heatIndexC)[0];
+
+		return { months, hottestMonth, coolestMonth };
 	}
 
 	private calculateHeatIndexC(tempC: number, humidity: number): number {

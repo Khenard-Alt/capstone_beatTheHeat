@@ -44,6 +44,17 @@ declare class AIAnalysisService {
     private detectConversationIntent;
     private buildScenarioTemplateAdvisory;
     private getScenarioTemplate;
+    /** Picks up an explicit YYYY-MM-DD date in the query, if present; otherwise null. */
+    private extractDateFromQuery;
+    private monthName;
+    private buildClimateHistoryAdvisory;
+    /**
+     * Diffs each forecast day against the historical climatology average for
+     * that same calendar date, and summarizes how the upcoming week compares
+     * to normal. Skipped for days the climatology table has no entry for
+     * (shouldn't happen - the table covers all 366 days - but defensive).
+     */
+    private buildForecastHistoricalDiffNote;
     private buildForecastAdvisory;
     private buildScopeRefusalAdvisory;
     private getScopeRefusalTemplate;

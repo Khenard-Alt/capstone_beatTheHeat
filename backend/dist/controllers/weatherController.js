@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.runWeatherBackfill = exports.runScheduledSnapshot = exports.getWeatherForecast = exports.getCurrentWeather = void 0;
+exports.runWeatherBackfill = exports.runScheduledSnapshot = exports.getClimatologyTrend = exports.getClimatologyRange = exports.getClimatologySummary = exports.getWeatherForecast = exports.getCurrentWeather = void 0;
 const weather_service_1 = require("../services/weather.service");
 const environment_1 = require("../config/environment");
 const getSchedulerTokenFromRequest = (req) => {
@@ -60,6 +60,87 @@ const getWeatherForecast = async (req, res, next) => {
     }
 };
 exports.getWeatherForecast = getWeatherForecast;
+const getClimatologySummary = async (req, res, next) => {
+    try {
+        const rawDate = typeof req.query.date === 'string' ? req.query.date : undefined;
+        const targetDate = rawDate ? new Date(rawDate) : new Date();
+        if (Number.isNaN(targetDate.getTime())) {
+            res.status(400).json({
+                success: false,
+                message: 'Invalid date query param. Expected a parseable date string (e.g. YYYY-MM-DD).',
+            });
+            return;
+        }
+        const summary = weather_service_1.weatherService.getClimatologySummary(targetDate);
+        if (!summary) {
+            res.status(404).json({
+                success: false,
+                message: 'No climatology data available for that date.',
+            });
+            return;
+        }
+        const rawObserved = req.query.observedHeatIndexC;
+        const observedHeatIndexC = typeof rawObserved === 'string' ? Number(rawObserved) : undefined;
+        const comparison = observedHeatIndexC !== undefined && Number.isFinite(observedHeatIndexC)
+            ? weather_service_1.weatherService.compareToClimatology(targetDate, observedHeatIndexC)
+            : null;
+        res.status(200).json({
+            success: true,
+            data: {
+                summary,
+                comparison,
+            },
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.getClimatologySummary = getClimatologySummary;
+const getClimatologyRange = async (req, res, next) => {
+    try {
+        const startDateParam = typeof req.query.startDate === 'string' ? req.query.startDate : undefined;
+        const endDateParam = typeof req.query.endDate === 'string' ? req.query.endDate : undefined;
+        if (!startDateParam || !endDateParam) {
+            res.status(400).json({
+                success: false,
+                message: 'Both startDate and endDate query params are required (YYYY-MM-DD).',
+            });
+            return;
+        }
+        const startDate = new Date(`${startDateParam}T00:00:00Z`);
+        const endDate = new Date(`${endDateParam}T00:00:00Z`);
+        if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime()) || startDate.getTime() > endDate.getTime()) {
+            res.status(400).json({
+                success: false,
+                message: 'Invalid date range.',
+            });
+            return;
+        }
+        const days = weather_service_1.weatherService.getClimatologyRange(startDate, endDate);
+        res.status(200).json({
+            success: true,
+            data: days,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.getClimatologyRange = getClimatologyRange;
+const getClimatologyTrend = async (_req, res, next) => {
+    try {
+        const trend = weather_service_1.weatherService.getClimatologyTrend();
+        res.status(200).json({
+            success: true,
+            data: trend,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.getClimatologyTrend = getClimatologyTrend;
 const runScheduledSnapshot = async (req, res, next) => {
     if (!ensureSchedulerAuth(req, res)) {
         return;
