@@ -47,6 +47,17 @@ declare class AIAnalysisService {
     /** Picks up an explicit YYYY-MM-DD date in the query, if present; otherwise null. */
     private extractDateFromQuery;
     private monthName;
+    /**
+     * Honest-scope answer for "when will El Niño happen" type questions.
+     * Important distinction: El Niño/La Niña declarations come from ENSO
+     * monitoring (PAGASA/NOAA, based on ocean sea-surface temperature), not
+     * from this project's dataset (school-local temperature/humidity only,
+     * no ocean data). This system cannot forecast the next El Niño - it only
+     * has a historical reference to part of the 2023-2024 Super El Niño
+     * inside its training data (the NASA POWER CSV starts 2024-01-01, so it
+     * only captures that episode's tail end, not the full 2023-2024 event).
+     */
+    private buildElNinoAdvisory;
     private buildClimateHistoryAdvisory;
     /**
      * Diffs each forecast day against the historical climatology average for

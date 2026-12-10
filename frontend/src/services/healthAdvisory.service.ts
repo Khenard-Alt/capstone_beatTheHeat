@@ -62,7 +62,17 @@ export const generateScopedAdvisory = async (
 ): Promise<ScopedAdvisoryResponse> => {
 	const lang = options.lang ?? getPreferredLang();
 	// retry wrapper with exponential backoff for transient timeouts
-	const maxAttempts = 3;
+	//
+	// This endpoint ensembles a local Python model (which can take up to 45s
+	// per the backend's own execFileAsync timeout - process startup + model
+	// load, not a hang) with Gemini. The default 15s apiClient timeout is
+	// shorter than that, so without an override here almost every normal-but-
+	// slow response would time out, and the (previously 3x) retry loop would
+	// then re-run that same slow request repeatedly - stacking into 50s+ of
+	// waiting before the UI ever reached the fallback. Using a longer,
+	// request-specific timeout and fewer retries means a normal slow response
+	// succeeds on the first try instead of being treated as a failure.
+	const maxAttempts = 2;
 	let attempt = 0;
 	let lastErr: unknown;
 	while (attempt < maxAttempts) {
@@ -74,7 +84,8 @@ export const generateScopedAdvisory = async (
 					lang,
 					single: options.single ?? false,
 					audienceRole: options.audienceRole,
-				}
+				},
+				{ timeout: 50000 }
 			);
 			return data.data;
 		} catch (err) {
@@ -102,7 +113,8 @@ export const fetchRealtimeAdvisory = async (): Promise<RealtimeAdvisoryResponse>
 	while (attempt < maxAttempts) {
 		try {
 			const { data } = await apiClient.get<ApiEnvelope<RealtimeAdvisoryResponse>>(
-				'/api/health-advisories/realtime'
+				'/api/health-advisories/realtime',
+				{ timeout: 50000 }
 			);
 			return data.data;
 		} catch (err) {

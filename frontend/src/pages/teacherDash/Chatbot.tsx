@@ -4,6 +4,7 @@ import { Card } from '../../components/Card';
 import { TeacherHeatReminder } from '../../components/TeacherHeatReminder';
 import { generateScopedAdvisory } from '../../services/healthAdvisory.service';
 import { buildHumanizedFallback } from '../../services/chatbotFallback';
+import { renderMessageText } from '../../utils/chatText';
 import '../../styles/TeacherPanel.css';
 
 type ChatRole = 'teacher' | 'assistant';
@@ -143,7 +144,7 @@ const Chatbot: React.FC = () => {
                   </div>
                   <div className="teacher-chat-bubble">
                     {message.meta && <span className="teacher-chat-meta">{message.meta}</span>}
-                    <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{message.text}</p>
+                    <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{renderMessageText(message.text)}</p>
                   </div>
                 </div>
               ))}

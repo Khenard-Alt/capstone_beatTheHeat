@@ -128,6 +128,15 @@ class AIAnalysisService {
             return this.maybeAttachSingle(variedRefusal, input);
         }
         if (intent === 'climate-history') {
+            const isElNinoQuery = /\b(el ni[nñ]o|la ni[nñ]a)\b/.test(qLower);
+            if (isElNinoQuery) {
+                const elNinoAdvisory = this.buildElNinoAdvisory(input.weather, languageStyle);
+                const adjustedElNino = this.applyQueryPolicy(elNinoAdvisory, input, scopedQuery, languageStyle);
+                const variedElNino = this.applyVariation(adjustedElNino, variationSeed, languageStyle);
+                const filledElNino = this.fillHealthDefaults(variedElNino, input.weather);
+                await this.logAdvisoryAudit(input, scopedQuery, filledElNino, 'fallback', 'climate-history-el-nino');
+                return this.maybeAttachSingle(filledElNino, input);
+            }
             const targetDate = this.extractDateFromQuery(rawQuery) ?? new Date();
             const summary = weather_service_1.weatherService.getClimatologySummary(targetDate);
             const trend = weather_service_1.weatherService.getClimatologyTrend();
@@ -979,10 +988,32 @@ class AIAnalysisService {
             'coolest month',
             'pinakamainit na buwan',
             'pinakamalamig na buwan',
+            'el nino',
+            'el niño',
+            'la nina',
+            'la niña',
         ].some((token) => lowered.includes(token))) {
             return 'climate-history';
         }
-        if (['forecast', 'predictions', 'prediction', 'next days', 'tomorrow', 'in the coming days', 'weather outlook', 'next week', 'this week', '1 week', 'one week', '7 days', 'seven days'].some((token) => lowered.includes(token))) {
+        if ([
+            'forecast',
+            'predictions',
+            'prediction',
+            'possible na temperature',
+            'next days',
+            'tomorrow',
+            'bukas',
+            'mamayang',
+            'sa susunod na araw',
+            'in the coming days',
+            'weather outlook',
+            'next week',
+            'this week',
+            '1 week',
+            'one week',
+            '7 days',
+            'seven days',
+        ].some((token) => lowered.includes(token))) {
             return 'forecast';
         }
         if (['nahihilo', 'dizzy', 'faint', 'nausea', 'hilo', 'headache', 'heat stroke', 'heat exhaustion', 'vomit', 'sumusuka'].some((token) => lowered.includes(token))) {
@@ -1175,6 +1206,61 @@ class AIAnalysisService {
     monthName(month) {
         const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         return names[month - 1] ?? `Month ${month}`;
+    }
+    /**
+     * Honest-scope answer for "when will El Niño happen" type questions.
+     * Important distinction: El Niño/La Niña declarations come from ENSO
+     * monitoring (PAGASA/NOAA, based on ocean sea-surface temperature), not
+     * from this project's dataset (school-local temperature/humidity only,
+     * no ocean data). This system cannot forecast the next El Niño - it only
+     * has a historical reference to part of the 2023-2024 Super El Niño
+     * inside its training data (the NASA POWER CSV starts 2024-01-01, so it
+     * only captures that episode's tail end, not the full 2023-2024 event).
+     */
+    buildElNinoAdvisory(weather, languageStyle) {
+        // Deliberately doesn't claim a current ENSO phase (e.g. "El Niño is
+        // active right now") even though that's sometimes true - this system
+        // has no live ENSO feed, so any such claim would be a stale snapshot
+        // baked into code, not a live reading. PAGASA's monitoring page is the
+        // one source that's actually kept current; point there instead of
+        // guessing. Also: "susunod na El Niño" framing alone is incomplete -
+        // El Niño isn't only something that happens "next", it can already be
+        // underway, so the answer should cover both without asserting which.
+        const pagasaUrl = 'https://www.pagasa.dost.gov.ph/climate/el-nino-la-nina/monitoring';
+        const summaryEnglish = `This system doesn't track El Niño/La Niña in real time, so it can't say whether one is happening right now or predict when the next one starts - that's an ocean-climate forecast (ENSO outlook) issued by PAGASA and NOAA, not something derived from this project's school-local dataset. For the current ENSO status and outlook, check PAGASA's monitoring page: ${pagasaUrl}. Separately, this system's training data (NASA POWER, 2024-01-01 onward) includes the tail end of the 2023-2024 Super El Niño, so the heat advisory model has real extreme-heat examples to recognize - that's historical training context, not a live ENSO reading.`;
+        const summaryTagalog = `Hindi real-time sinusubaybayan ng system na ito ang El Niño/La Niña, kaya hindi nito masasabi kung meron ba ngayon o kailan mangyayari ang susunod - iyon ay ocean-climate forecast (ENSO outlook) na galing sa PAGASA at NOAA, hindi mula sa school-local na dataset natin. Para sa kasalukuyang ENSO status, tingnan ang monitoring page ng PAGASA: ${pagasaUrl}. Bukod dito, kasama sa training data ng system (NASA POWER, mula 2024-01-01) ang tail end ng 2023-2024 Super El Niño, kaya may totoong extreme-heat example ang model na makikilala - historical training context lang ito, hindi live na ENSO reading.`;
+        const summaryTaglish = `Hindi real-time sinusubaybayan ng system na ito ang El Niño/La Niña, kaya hindi masasabi kung meron ba right now or kailan magsisimula ang next one - that's an ocean-climate forecast (ENSO outlook) from PAGASA and NOAA, hindi galing sa school-local dataset natin. For current ENSO status, check ang monitoring page ng PAGASA: ${pagasaUrl}. Separately, kasama sa training data ng system (NASA POWER, since 2024-01-01) ang tail end ng 2023-2024 Super El Niño, kaya may real extreme-heat example ang model na makikilala - historical training context lang ito, hindi live ENSO reading.`;
+        const summary = languageStyle === 'tagalog' ? summaryTagalog : languageStyle === 'taglish' ? summaryTaglish : summaryEnglish;
+        return {
+            summary,
+            riskLevel: weather.heatLevel,
+            actions: [
+                `Check PAGASA's official El Niño/La Niña monitoring page for the current ENSO status: ${pagasaUrl}`,
+                "Use this chatbot's climate-history and forecast answers for the school's local heat outlook instead.",
+                'Treat a high-risk advisory as grounded in real extreme-heat patterns the model has learned, not as an ENSO prediction.',
+            ],
+            safetyTips: [
+                'Training data range: NASA POWER, 2024-01-01 through 2026-11-05 (school coordinates).',
+                'That range includes the tail end of the 2023-2024 Super El Niño, not the full episode, and has no visibility into ENSO phases after 2026-11-05.',
+            ],
+            scopeNote: 'ENSO (El Niño/La Niña) monitoring and forecasting is out of this project\'s scope - PAGASA/NOAA own that call.',
+            confidenceScore: 0.9,
+            decisionBasis: {
+                heatIndexC: weather.heatIndexC,
+                temperatureC: weather.temperatureC,
+                humidityPercent: weather.humidityPercent,
+                heatLevel: weather.heatLevel,
+                dataSource: 'nasa-power-climatology',
+                rationale: [
+                    'This project has no ocean/SST data or live ENSO feed, only school-local temperature and humidity.',
+                    'El Niño/La Niña status requires ENSO monitoring (PAGASA/NOAA), not this dataset.',
+                ],
+            },
+            modelProfile: {
+                mode: 'rule-grounded-ai',
+                scope: 'system-only',
+            },
+        };
     }
     buildClimateHistoryAdvisory(summary, trend, comparison, languageStyle) {
         if (!summary) {

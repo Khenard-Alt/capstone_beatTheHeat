@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import { fetchCurrentWeather } from '../services/weather.service';
 import { generateScopedAdvisory, fetchRealtimeAdvisory } from '../services/healthAdvisory.service';
 import { calculateHeatIndex, getHeatLevel } from '../utils/helpers';
+import { renderMessageText } from '../utils/chatText';
 import { useNavigate } from 'react-router-dom';
 import '../styles/SmartAdvisoryBot.css';
 
@@ -332,7 +333,7 @@ export const SmartAdvisoryBot: React.FC = () => {
               {messages.map((message) => (
                 <div key={message.id} className={`global-advisory-message ${message.sender}`}>
                   {message.sender === 'ai' && <div className="global-advisory-avatar">AI</div>}
-                  <div className="global-advisory-bubble">{message.text}</div>
+                  <div className="global-advisory-bubble">{renderMessageText(message.text)}</div>
                   {message.sender === 'user' && <div className="global-advisory-avatar user">You</div>}
                 </div>
               ))}

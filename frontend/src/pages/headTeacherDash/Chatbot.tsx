@@ -4,6 +4,7 @@ import { Button } from '../../components/Button';
 import { MdSend, MdSmartToy, MdOutlineChat, MdRefresh, MdOpenInNew, MdKeyboardArrowDown } from 'react-icons/md';
 import { generateScopedAdvisory } from '../../services/healthAdvisory.service';
 import { buildHumanizedFallback } from '../../services/chatbotFallback';
+import { renderMessageText } from '../../utils/chatText';
 import '../../styles/ParentPortalPages.css';
 
 type ChatRole = 'head-teacher' | 'assistant';
@@ -133,7 +134,7 @@ const Chatbot: React.FC = () => {
                   <div className="parent-chatbot-avatar">{message.role === 'assistant' ? <MdSmartToy /> : <MdOutlineChat />}</div>
                   <div className="parent-chatbot-bubble">
                     {message.meta && <span className="parent-chatbot-meta">{message.meta}</span>}
-                    <p>{message.text}</p>
+                    <p>{renderMessageText(message.text)}</p>
                   </div>
                 </div>
               ))}

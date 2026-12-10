@@ -3,6 +3,7 @@ import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
 import { generateScopedAdvisory } from '../../services/healthAdvisory.service';
 import { buildHumanizedFallback } from '../../services/chatbotFallback';
+import { renderMessageText } from '../../utils/chatText';
 import { MdOutlineChat, MdRefresh, MdSend, MdSmartToy, MdKeyboardArrowDown } from 'react-icons/md';
 import '../../styles/ParentPortalPages.css';
 
@@ -118,7 +119,7 @@ const PrincipalChatbot: React.FC = () => {
               {messages.map((message) => (
                 <div key={message.id} className={`parent-chatbot-message ${message.sender === 'assistant' ? 'assistant' : 'parent'}`}>
                   <div className="parent-chatbot-avatar">{message.sender === 'assistant' ? <MdSmartToy /> : <MdOutlineChat />}</div>
-                  <div className="parent-chatbot-bubble">{message.meta && <span className="parent-chatbot-meta">{message.meta}</span>}<p style={{ whiteSpace: 'pre-wrap' }}>{message.text}</p></div>
+                  <div className="parent-chatbot-bubble">{message.meta && <span className="parent-chatbot-meta">{message.meta}</span>}<p style={{ whiteSpace: 'pre-wrap' }}>{renderMessageText(message.text)}</p></div>
                 </div>
               ))}
               {thinking && <div className="parent-chatbot-message assistant"><div className="parent-chatbot-avatar"><MdSmartToy /></div><div className="parent-chatbot-bubble parent-chatbot-typing">Reviewing heat and school context...</div></div>}
