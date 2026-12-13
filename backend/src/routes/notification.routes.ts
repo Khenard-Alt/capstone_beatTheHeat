@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { notificationController } from '../controllers/notificationController';
+import { requireAuth } from '../middleware/auth.middleware';
 
 const router = Router();
 
@@ -16,10 +17,11 @@ router.get('/sms/health', notificationController.getSmsGatewayHealth);
 router.post('/sms/test', notificationController.sendSmsTest);
 
 /**
- * Get notifications for a user
- * GET /api/notifications?userId=...&limit=...&offset=...
+ * Get notifications for the logged-in user (identity comes from the
+ * Authorization token, not a query param - see auth.middleware.ts)
+ * GET /api/notifications?limit=...&offset=...
  */
-router.get('/', notificationController.getNotifications);
+router.get('/', requireAuth, notificationController.getNotifications);
 
 /**
  * Send heat alert email to a specific user
@@ -40,15 +42,15 @@ router.post('/advisory', notificationController.sendAdvisoryNotification);
 router.post('/broadcast-heat-alert', notificationController.broadcastHeatAlert);
 
 /**
- * Mark notification as read
+ * Mark notification as read (must belong to the logged-in user)
  * PATCH /api/notifications/:id/read
  */
-router.patch('/:id/read', notificationController.markAsRead);
+router.patch('/:id/read', requireAuth, notificationController.markAsRead);
 
 /**
- * Clear notifications for a user
- * DELETE /api/notifications/clear?userId=...
+ * Clear notifications for the logged-in user
+ * DELETE /api/notifications/clear
  */
-router.delete('/clear', notificationController.clearAll);
+router.delete('/clear', requireAuth, notificationController.clearAll);
 
 export default router;

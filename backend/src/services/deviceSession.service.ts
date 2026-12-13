@@ -225,6 +225,34 @@ class DeviceSessionService {
     return data.status;
   }
 
+  // Resolves an Authorization bearer token to the active session that owns
+  // it, without requiring the caller to already know the user id - this is
+  // what lets auth.middleware.ts derive "who is this request from" purely
+  // from the token, instead of trusting a client-supplied userId.
+  public async findSessionByToken(token: string): Promise<ActiveSessionRow | null> {
+    if (!isSupabaseConfigured() || !token) return null;
+    const client = getSupabaseAdminClient();
+    if (!client) return null;
+
+    const { data, error } = await client
+      .from('active_sessions')
+      .select('*')
+      .eq('token', token)
+      .eq('status', 'active')
+      .maybeSingle();
+
+    if (error) {
+      console.error('Failed to look up session by token:', error.message);
+      return null;
+    }
+
+    if (data?.expires_at && new Date(data.expires_at).getTime() < Date.now()) {
+      return null;
+    }
+
+    return data ?? null;
+  }
+
   // Marks the session for `token` as revoked so a fresh login from a
   // different device doesn't get stuck waiting for approval from a device
   // whose user already logged out.

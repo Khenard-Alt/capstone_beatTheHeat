@@ -1,6 +1,7 @@
 
 import express, { Router } from 'express';
 import incidentsController from '../controllers/incidentsController';
+import { requireAuth } from '../middleware/auth.middleware';
 
 const router: Router = express.Router();
 
@@ -16,8 +17,9 @@ router.get('/', incidentsController.list);
  */
 router.get('/history', incidentsController.listHistory);
 
-// POST /api/incidents
-router.post('/', express.json(), incidentsController.create);
+// POST /api/incidents (reporter identity comes from the verified session,
+// not the request body - see auth.middleware.ts)
+router.post('/', express.json(), requireAuth, incidentsController.create);
 
 // GET /api/incidents/:id
 router.get('/:id', incidentsController.getById);

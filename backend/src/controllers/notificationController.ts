@@ -316,15 +316,13 @@ export const notificationController = {
    */
   getNotifications: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userId = String(req.query.userId ?? '').trim();
+      // Derived from the verified session (requireAuth), not the client-
+      // supplied query param - otherwise any caller could read any other
+      // user's notifications just by passing a different ?userId=.
+      const userId = req.user!.id;
       const parsedLimit = parseInt(req.query.limit as string);
       const limit = Number.isFinite(parsedLimit) && parsedLimit >= 0 ? parsedLimit : 50;
       const offset = parseInt(req.query.offset as string) || 0;
-
-      if (!userId) {
-        res.status(400).json({ success: false, message: 'userId is required' });
-        return;
-      }
 
       const supabase = getSupabaseAdminClient();
       if (!supabase) {
@@ -387,7 +385,11 @@ export const notificationController = {
       const { error } = await supabase
         .from('notifications')
         .update({ status: 'read', read_at: new Date().toISOString() })
-        .eq('id', id);
+        .eq('id', id)
+        // Scoped to the caller's own notifications - without this, a logged-in
+        // user could mark (or, by extension, probe the existence of) any
+        // other user's notification just by guessing/enumerating its id.
+        .eq('user_id', req.user!.id);
 
       if (error) {
         res.status(500).json({ success: false, message: 'Failed to update notification', error: error.message });
@@ -404,11 +406,8 @@ export const notificationController = {
    */
   clearAll: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userId = String(req.query.userId ?? '').trim();
-      if (!userId) {
-        res.status(400).json({ success: false, message: 'userId is required' });
-        return;
-      }
+      // Derived from the verified session, same reasoning as getNotifications.
+      const userId = req.user!.id;
 
       const supabase = getSupabaseAdminClient();
       if (!supabase) {

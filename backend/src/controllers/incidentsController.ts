@@ -420,7 +420,11 @@ export const incidentsController = {
 
   create: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { schoolId, reporterId, studentId, type, description, actionTaken, heatIndex } = req.body;
+      const { schoolId, studentId, type, description, actionTaken, heatIndex } = req.body;
+      // The reporter is whoever the verified session belongs to (req.user,
+      // set by requireAuth) - never a client-supplied reporterId, which would
+      // let any caller attribute an incident report to someone else.
+      const reporterId = req.user!.id;
       if (!type || !description) {
         res.status(400).json({ success: false, message: 'Missing required fields' });
         return;

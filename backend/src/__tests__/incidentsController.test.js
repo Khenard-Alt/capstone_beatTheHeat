@@ -11,7 +11,10 @@ describe('incidentsController.create', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    req = { body: {} };
+    // create() reads the reporter id from req.user (set by requireAuth in the
+    // real request pipeline), not from req.body - set it here to simulate
+    // having already passed through that middleware.
+    req = { body: {}, user: { id: 'reporter-1' } };
     res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
     next = jest.fn();
   });

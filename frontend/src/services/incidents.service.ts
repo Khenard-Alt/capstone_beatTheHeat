@@ -43,7 +43,12 @@ export const fetchIncidents = async (limit = 20, offset = 0, parentId?: string):
 };
 
 export const createIncident = async (payload: { schoolId?: string; reporterId?: string; studentId?: string; type: string; description: string; actionTaken?: string; heatIndex?: number }) => {
-  const { data } = await apiClient.post<ApiEnvelope<any>>('/api/incidents', payload);
+  // The backend saves the incident first, then awaits a full AI advisory
+  // ensemble (local model + Gemini, same path health-advisory uses - see
+  // healthAdvisory.service.ts) before responding, which can legitimately take
+  // up to ~50s. The default 15s apiClient timeout would abort while the
+  // incident was already safely saved, showing a false failure to the user.
+  const { data } = await apiClient.post<ApiEnvelope<any>>('/api/incidents', payload, { timeout: 50000 });
   return data.data;
 };
 

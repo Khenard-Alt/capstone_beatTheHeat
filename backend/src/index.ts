@@ -131,6 +131,30 @@ const startAdvisoryScheduler = (): void => {
   }, intervalMs);
 };
 
+// DAILY_NOTIFICATION_TIMES are Philippine school-day times (09:00, 14:00,
+// 18:00). Must be read in Asia/Manila regardless of the host's own system
+// time zone, or these fire 8 hours off on a UTC-configured server (the
+// common case for a cloud VPS) - previously used the process's local time.
+const PH_TIME_ZONE = 'Asia/Manila';
+const manilaTimeFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: PH_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+const getManilaHhmmAndDateKey = (date: Date): { hhmm: string; dateKey: string } => {
+  const parts = manilaTimeFormatter.formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return {
+    hhmm: `${get('hour')}:${get('minute')}`,
+    dateKey: `${get('year')}-${get('month')}-${get('day')}`,
+  };
+};
+
 const startDailyNotificationScheduler = (): void => {
   const scheduledTimes = (process.env.DAILY_NOTIFICATION_TIMES ?? '09:00,14:00,18:00')
     .split(',')
@@ -142,10 +166,9 @@ const startDailyNotificationScheduler = (): void => {
   const checkAndSend = async (): Promise<void> => {
     try {
       const now = new Date();
-      const hhmm = now.toTimeString().slice(0,5);
+      const { hhmm, dateKey: todayKey } = getManilaHhmmAndDateKey(now);
       if (!scheduledTimes.includes(hhmm)) return;
 
-      const todayKey = now.toISOString().slice(0,10);
       const lastSent = lastSentForTime.get(hhmm);
       if (lastSent === todayKey) return; // already sent for this time today
 

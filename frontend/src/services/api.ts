@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { STORAGE_KEYS } from '../utils/constants';
 
 // In production we want the frontend to call the same origin, with nginx (or
 // any reverse proxy) routing /api/* to the backend service. Every apiClient
@@ -34,6 +35,18 @@ export const apiClient = axios.create({
 	headers: {
 		'Content-Type': 'application/json',
 	},
+});
+
+// Attaches the session token AuthContext stores on login, so protected
+// backend endpoints (auth.middleware.ts: requireAuth) can verify the caller
+// instead of trusting a client-supplied id. Read fresh per-request (not
+// captured once at module load) so it picks up login/logout without a reload.
+apiClient.interceptors.request.use((config) => {
+	const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
+	if (token) {
+		config.headers.Authorization = `Bearer ${token}`;
+	}
+	return config;
 });
 
 export interface ApiEnvelope<T> {
