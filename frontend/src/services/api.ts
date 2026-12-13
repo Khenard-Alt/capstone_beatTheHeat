@@ -1,7 +1,11 @@
 import axios from 'axios';
 
-// In production we want the frontend to call the same origin under `/api` so
-// nginx (or any reverse proxy) can route requests to the backend service.
+// In production we want the frontend to call the same origin, with nginx (or
+// any reverse proxy) routing /api/* to the backend service. Every apiClient
+// call site already writes its own path starting with '/api/...', so the
+// base URL here must be empty (same-origin), not '/api' - prefixing '/api'
+// here as well previously produced a doubled '/api/api/...' path in
+// production builds, 404ing every request.
 // During development we default to the local backend at http://localhost:5000.
 const DEV_DEFAULT = 'http://localhost:5000';
 
@@ -22,7 +26,7 @@ const resolveDevTunnelBackendUrl = (): string | null => {
 
 const baseURL =
 	import.meta.env.VITE_API_BASE_URL ??
-	(import.meta.env.PROD ? '/api' : resolveDevTunnelBackendUrl() ?? DEV_DEFAULT);
+	(import.meta.env.PROD ? '' : resolveDevTunnelBackendUrl() ?? DEV_DEFAULT);
 
 export const apiClient = axios.create({
 	baseURL,
