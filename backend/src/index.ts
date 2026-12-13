@@ -21,6 +21,7 @@ import parentVerificationRoutes from './routes/parentVerification.routes';
 import { weatherService } from './services/weather.service';
 import { aiAnalysisService } from './services/aiAnalysis.service';
 import { notificationService } from './services/notification.service';
+import { env } from './config/environment';
 
 // Import routes (to be created)
 // import schoolRoutes from './routes/school.routes';
@@ -34,7 +35,18 @@ const WEATHER_SNAPSHOT_INTERVAL_MINUTES = Number(process.env.WEATHER_SNAPSHOT_IN
 const AI_ADVISORY_INTERVAL_MINUTES = Number(process.env.AI_ADVISORY_INTERVAL_MINUTES ?? 1);
 
 // Middleware
-app.use(cors());
+// Only browser requests carry an Origin header at all - server-to-server
+// calls, curl, mobile apps, etc. have none and are let through unconditionally
+// (CORS can't restrict those anyway; it's a browser-enforced check).
+app.use(cors({
+	origin: (origin, callback) => {
+		if (!origin || env.corsOrigins.includes(origin)) {
+			callback(null, true);
+			return;
+		}
+		callback(new Error(`Origin ${origin} is not allowed by CORS_ORIGIN.`));
+	},
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(logger);

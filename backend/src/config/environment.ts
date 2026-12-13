@@ -23,8 +23,12 @@ export const env = {
 	get port(): number {
 		return Number(process.env.PORT ?? 5000);
 	},
-	get corsOrigin(): string {
-		return process.env.CORS_ORIGIN ?? 'http://localhost:5173';
+	// CORS_ORIGIN accepts a comma-separated list (e.g. the production domain/IP
+	// plus a localhost dev origin) so one deployment can serve both without
+	// code changes - see src/index.ts for how this list is applied.
+	get corsOrigins(): string[] {
+		const raw = process.env.CORS_ORIGIN ?? 'http://localhost:5173';
+		return raw.split(',').map((origin) => origin.trim()).filter(Boolean);
 	},
 	get openWeatherApiKey(): string {
 		return process.env.OPENWEATHER_API_KEY ?? '';
